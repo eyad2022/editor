@@ -1029,6 +1029,18 @@
             سيظهر الامتحان تلقائياً للطلاب المسجلين في الفصل المختار داخل منصة الطالب.
           </small>
         </div>
+
+        <div id="qrCodesConfigBox" class="form-group" style="display: none; background: #f5f3ff; border: 1.5px dashed #8b5cf6; padding: 14px; border-radius: 12px; margin-bottom: 14px;">
+          <label style="color: #5b21b6; font-weight: 900; display: block; margin-bottom: 6px;">🔑 عدد أكواد الطلاب للـ QR (كود فريد لكل طالب)</label>
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <input type="number" id="qrStudentCodesCount" class="ui-input" min="1" max="500" value="30"
+              placeholder="مثال: 30"
+              style="padding: 10px 12px; border-radius: 10px; border: 1px solid #c4b5fd; font-family: inherit; font-weight: 800; max-width: 140px; text-align: center;">
+            <span style="font-size: 12px; color: #6d28d9; font-weight: 700; flex: 1; min-width: 180px;">
+              سيتم توليد أكواد دخول لمرة واحدة فقط بعدد الطلاب، بحيث لا يمكن لأي طالب إعادة الامتحان حتى من جهاز أو متصفح آخر.
+            </span>
+          </div>
+        </div>
         <div class="form-group">
           <label>إظهار النتيجة للطالب فور التسليم؟</label>
           <select id="onlineExamShowResults" class="ui-select"
@@ -1067,6 +1079,20 @@
                 style="background: #0f172a; color: #fff; border: none; padding: 9px 20px;">💾 تحميل QR كصورة</button>
               <button type="button" onclick="copyExamLink()" class="btn-tool"
                 style="background: #3b82f6; color: #fff; border: none; padding: 9px 20px;">🔗 نسخ رابط الامتحان</button>
+            </div>
+            <div id="publishGeneratedCodesBox" style="display: none; margin-top: 14px; background: #fff; border: 1.5px solid #c4b5fd; border-radius: 12px; padding: 14px; text-align: right;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                <strong style="color: #5b21b6; font-size: 14px;">🔑 أكواد الطلاب المُولّدة (<span id="publishCodesCountBadge">0</span> كود)</strong>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                  <button type="button" onclick="copyLastGeneratedQRCodes()" class="btn-tool"
+                    style="background: #7c3aed; color: #fff; border: none; padding: 6px 12px; font-size: 12px;">📋 نسخ الأكواد</button>
+                  <button type="button" onclick="downloadLastGeneratedQRCodes()" class="btn-tool"
+                    style="background: #0f172a; color: #fff; border: none; padding: 6px 12px; font-size: 12px;">💾 تحميل TXT</button>
+                  <button type="button" onclick="openExamStudentCodesPopup(document.getElementById('generatedExamCode').innerText.trim(), document.getElementById('onlineExamTitle').value.trim())" class="btn-tool"
+                    style="background: #e0e7ff; color: #3730a3; border: none; padding: 6px 12px; font-size: 12px;">⚙️ إدارة الأكواد</button>
+                </div>
+              </div>
+              <div id="publishGeneratedCodesGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(95px, 1fr)); gap: 6px; max-height: 150px; overflow-y: auto; direction: ltr;"></div>
             </div>
           </div>
         </div>
