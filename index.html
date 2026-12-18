@@ -25,7 +25,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&amp;family=Tajawal:wght@400;700;900&amp;family=Almarai:wght@400;700;800&amp;family=Readex+Pro:wght@400;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet"/>
 <link href="icon.png" rel="icon" type="image/png"/>
-<link href="style.css?v=5" rel="stylesheet"/>
+<link href="style.css?v=6" rel="stylesheet"/>
 <link href="./manifest.json" rel="manifest"/>
 <meta content="#6366f1" name="theme-color"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/polyfill/3.104.0/polyfill.min.js"></script>
@@ -39,16 +39,21 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
+<div aria-hidden="true" class="ae-cosmos">
+<div class="ae-orb o1"></div>
+<div class="ae-orb o2"></div>
+<div class="ae-orb o3"></div>
+</div>
 <div class="mh-studio-shell" id="mhStudioShell">
 <div class="mh-shell-backdrop" id="mhSidebarBackdrop" onclick="mhToggleSidebar(false)"></div>
 <aside aria-label="التنقل الرئيسي" class="mh-sidebar" id="mhSidebar">
 <div class="mh-sidebar-brand">
 <div aria-hidden="true" class="mh-brand-mark">M&amp;H</div>
 <div class="mh-brand-copy">
-<div class="mh-brand-name">M&amp;H Studio <span class="mh-pro-pill">PRO</span></div>
-<div class="mh-brand-tag">منصة المعلم الذكية</div>
+<div class="mh-brand-name">M&amp;H AETHER <span class="mh-pro-pill">OS</span></div>
+<div class="mh-brand-tag">استوديو المعلم الذكي</div>
 </div>
-<button aria-label="إخفاء القائمة الجانبية" class="mh-sidebar-collapse-btn" onclick="mhToggleDesktopSidebar()" title="إخفاء القائمة الجانبية" type="button">
+<button aria-label="إخفاء القائمة" class="mh-sidebar-collapse-btn" onclick="mhToggleDesktopSidebar()" title="إخفاء القائمة" type="button">
 <i class="bx bx-chevrons-right"></i>
 </button>
 <button aria-label="إغلاق القائمة" class="mh-sidebar-close" onclick="mhToggleSidebar(false)" type="button">
@@ -58,12 +63,12 @@
 <div class="mh-sidebar-scroll">
 <div class="mh-side-label">الأقسام الرئيسية</div>
 <div class="tabs mh-nav-group">
-<button class="tab-btn active" id="btnTabQuestions" onclick="switchTab('questions', this)"><span class="mh-nav-ico"><i class="bx bx-layer"></i></span><span class="mh-nav-txt"><span class="mh-nav-title">بنك الأسئلة</span><span class="mh-nav-sub">إنشاء وتنسيق وتصدير الامتحانات</span></span><span aria-hidden="true" class="mh-nav-dot"></span></button>
-<button class="tab-btn" id="btnTabClassrooms" onclick="switchTab('classrooms', this)"><span class="mh-nav-ico"><i class="bx bx-group"></i></span><span class="mh-nav-txt"><span class="mh-nav-title">الفصول والطلاب</span><span class="mh-nav-sub">إدارة الحصص والدرجات والأونلاين</span></span><span aria-hidden="true" class="mh-nav-dot"></span></button>
+<button class="tab-btn active" id="btnTabQuestions" onclick="switchTab('questions', this)"><span class="mh-nav-ico"><i class="bx bx-layer"></i></span><span class="mh-nav-txt"><span class="mh-nav-title">بنك الأسئلة</span><span class="mh-nav-sub">هندسة وتصدير الامتحانات</span></span><span aria-hidden="true" class="mh-nav-dot"></span></button>
+<button class="tab-btn" id="btnTabClassrooms" onclick="switchTab('classrooms', this)"><span class="mh-nav-ico"><i class="bx bx-group"></i></span><span class="mh-nav-txt"><span class="mh-nav-title">الفصول والطلاب</span><span class="mh-nav-sub">الحصص والدرجات والأونلاين</span></span><span aria-hidden="true" class="mh-nav-dot"></span></button>
 <!-- <button class="tab-btn" id="btnTabBooklet" onclick="switchTab('booklet', this)">
         <i class='bx bx-book-open'></i> صانع الملازم
       </button> -->
-<button class="tab-btn" id="btnTabText" onclick="switchTab('text', this)"><span class="mh-nav-ico"><i class="bx bx-file-blank"></i></span><span class="mh-nav-txt"><span class="mh-nav-title">محرر المستندات</span><span class="mh-nav-sub">كتابة المذكرات والملخصات للطباعة</span></span><span aria-hidden="true" class="mh-nav-dot"></span></button>
+<button class="tab-btn" id="btnTabText" onclick="switchTab('text', this)"><span class="mh-nav-ico"><i class="bx bx-file-blank"></i></span><span class="mh-nav-txt"><span class="mh-nav-title">محرر المستندات</span><span class="mh-nav-sub">المذكرات والملخصات للطباعة</span></span><span aria-hidden="true" class="mh-nav-dot"></span></button>
 </div>
 <div class="mh-side-label mh-side-label-tools" id="mhToolsLabel">أدوات التصميم والإخراج</div>
 <div class="settings-dock mh-dock-list">
@@ -162,7 +167,7 @@
 <button aria-label="فتح القائمة" class="mh-mobile-menu-btn" onclick="mhToggleSidebar(true)" type="button">
 <i class="bx bx-menu-alt-right"></i>
 </button>
-<button class="mh-desktop-sidebar-btn" id="mhDesktopSidebarToggle" onclick="mhToggleDesktopSidebar()" title="إظهار / إخفاء القائمة الجانبية" type="button">
+<button class="mh-desktop-sidebar-btn" id="mhDesktopSidebarToggle" onclick="mhToggleDesktopSidebar()" type="button">
 <i class="bx bx-sidebar"></i>
 <span class="mh-toggle-lbl" id="mhToggleLabel">إخفاء القائمة</span>
 </button>
@@ -179,6 +184,29 @@
 </header>
 <main class="mh-canvas">
 <div class="mh-canvas-inner">
+<section aria-label="لوحة القيادة" class="ae-hero">
+<div class="ae-hero-left">
+<div class="ae-status-row">
+<span class="ae-chip"><span class="ae-pulse-dot"></span>جاهز بدون إنترنت</span>
+<span class="ae-chip cyan" id="aeModeBadge">وضع بنك الأسئلة</span>
+</div>
+<h1 class="ae-hero-title" id="aeHeroTitle">غرفة التحكم الذكية — M&amp;H AETHER</h1>
+<p class="ae-hero-sub" id="aeHeroSub">أنشئ الامتحانات والبابل شيت ونظم فصولك بواجهة أسرع وأكثر وضوحاً.</p>
+</div>
+<div class="ae-hero-stats">
+<div class="ae-stat-pill">
+<i class="bx bx-layer"></i>
+<div>
+<strong id="aeLiveCount">0</strong>
+<span>أسطر المحرر</span>
+</div>
+</div>
+<button class="ae-tour-btn" onclick="if (typeof runSmartOnboardingTour==='function') runSmartOnboardingTour(true);" type="button">
+<i class="bx bx-compass"></i>
+<span>جولة سريعة</span>
+</button>
+</div>
+</section>
 <div class="setup-container" id="setupContainer">
 
 <div class="input-section active" id="questionsTab">
@@ -738,20 +766,16 @@
 </div>
 <nav aria-label="شريط التنقل السريع" class="mh-mobile-nav">
 <button class="mh-mnav-btn active" data-mh-tab="questions" onclick="if (typeof switchTab==='function') { switchTab('questions', document.getElementById('btnTabQuestions')); } mhSyncMobileNav('questions');" type="button">
-<i class="bx bx-layer"></i>
-<span>الأسئلة</span>
+<i class="bx bx-layer"></i><span>الأسئلة</span>
 </button>
 <button class="mh-mnav-btn" data-mh-tab="classrooms" onclick="if (typeof switchTab==='function') { switchTab('classrooms', document.getElementById('btnTabClassrooms')); } mhSyncMobileNav('classrooms');" type="button">
-<i class="bx bx-group"></i>
-<span>الفصول</span>
+<i class="bx bx-group"></i><span>الفصول</span>
 </button>
 <button class="mh-mnav-btn" data-mh-tab="text" onclick="if (typeof switchTab==='function') { switchTab('text', document.getElementById('btnTabText')); } mhSyncMobileNav('text');" type="button">
-<i class="bx bx-file-blank"></i>
-<span>المستندات</span>
+<i class="bx bx-file-blank"></i><span>المستندات</span>
 </button>
 <button class="mh-mnav-btn" onclick="mhToggleSidebar(true)" type="button">
-<i class="bx bx-sliders-alt"></i>
-<span>الأدوات</span>
+<i class="bx bx-sliders-alt"></i><span>الأدوات</span>
 </button>
 </nav>
 
@@ -1781,7 +1805,7 @@
 </div>
 </div>
 <div id="printArea"></div>
-<script src="script.js?v=5"></script>
+<script src="script.js?v=6"></script>
 <script src="main.js"></script>
 <!-- سكريبت القوائم العائمة والمراقب الذكي (Observer) -->
 <script>
@@ -2421,12 +2445,12 @@
     });
   </script>
 
-<script id="mh-studio-ui-v4">
+<script id="mh-studio-ui-v6">
 (function () {
   const VIEW_META = {
-    btnTabQuestions: { title: 'بنك الأسئلة الشامل', sub: 'إنشاء، تنسيق، وتصدير الامتحانات والبابل شيت', key: 'questions', showExport: true, showTools: true },
-    btnTabClassrooms: { title: 'فصولي وطلابي', sub: 'إدارة الفصول، الدرجات، والاختبارات الأونلاين', key: 'classrooms', showExport: false, showTools: false },
-    btnTabText: { title: 'محرر النصوص والمستندات', sub: 'كتابة المذكرات والملخصات وتنسيقها للطباعة', key: 'text', showExport: true, showTools: true }
+    btnTabQuestions: { title: 'بنك الأسئلة الشامل', badge: 'وضع بنك الأسئلة', sub: 'إنشاء، تنسيق، وتصدير الامتحانات والبابل شيت', key: 'questions', showExport: true, showTools: true },
+    btnTabClassrooms: { title: 'فصولي وطلابي', badge: 'وضع الفصول السحابية', sub: 'إدارة الفصول، الدرجات، والاختبارات الأونلاين', key: 'classrooms', showExport: false, showTools: false },
+    btnTabText: { title: 'محرر النصوص والمستندات', badge: 'وضع محرر المستندات', sub: 'كتابة المذكرات والملخصات وتنسيقها للطباعة', key: 'text', showExport: true, showTools: true }
   };
 
   function updateToggleLabel(isCollapsed) {
@@ -2459,16 +2483,26 @@
     });
   };
 
+  function updateLiveCount() {
+    const el = document.getElementById('aeLiveCount');
+    const q = document.getElementById('questionsInput');
+    if (!el || !q) return;
+    const txt = (q.innerText || q.value || '').trim();
+    el.textContent = txt ? txt.split(/\n+/).filter(Boolean).length : 0;
+  }
+
   window.mhSyncStudioChrome = function () {
     const activeTab = document.querySelector('.tabs .tab-btn.active');
     const meta = activeTab ? VIEW_META[activeTab.id] : null;
     if (!meta) return;
     const tEl = document.getElementById('mhActiveViewTitle');
     const sEl = document.getElementById('mhActiveViewSub');
+    const bEl = document.getElementById('aeModeBadge');
     const eDock = document.getElementById('mhExportDock');
     const tLbl = document.getElementById('mhToolsLabel');
     if (tEl) tEl.textContent = meta.title;
     if (sEl) sEl.textContent = meta.sub;
+    if (bEl) bEl.textContent = meta.badge;
     if (eDock) eDock.style.display = meta.showExport ? '' : 'none';
     if (tLbl) tLbl.style.display = meta.showTools ? '' : 'none';
     window.mhSyncMobileNav(meta.key);
@@ -2491,6 +2525,12 @@
       else updateToggleLabel(false);
     } catch (e) {}
     window.mhSyncStudioChrome();
+    updateLiveCount();
+    const q = document.getElementById('questionsInput');
+    if (q) {
+      q.addEventListener('input', updateLiveCount);
+      setInterval(updateLiveCount, 2500);
+    }
     const obs = new MutationObserver(window.mhSyncStudioChrome);
     const tabsEl = document.querySelector('.tabs');
     if (tabsEl) obs.observe(tabsEl, { subtree: true, attributes: true, attributeFilter: ['class'] });
