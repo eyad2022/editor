@@ -25,7 +25,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&amp;family=Tajawal:wght@400;700;900&amp;family=Almarai:wght@400;700;800&amp;family=Readex+Pro:wght@400;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet"/>
 <link href="icon.png" rel="icon" type="image/png"/>
-<link href="style.css" rel="stylesheet"/>
+<link href="style.css?v=5" rel="stylesheet"/>
 <link href="./manifest.json" rel="manifest"/>
 <meta content="#6366f1" name="theme-color"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/polyfill/3.104.0/polyfill.min.js"></script>
@@ -39,8 +39,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
-<div class="mh-shell-backdrop" id="mhSidebarBackdrop" onclick="mhToggleSidebar(false)"></div>
 <div class="mh-studio-shell" id="mhStudioShell">
+<div class="mh-shell-backdrop" id="mhSidebarBackdrop" onclick="mhToggleSidebar(false)"></div>
 <aside aria-label="التنقل الرئيسي" class="mh-sidebar" id="mhSidebar">
 <div class="mh-sidebar-brand">
 <div aria-hidden="true" class="mh-brand-mark">M&amp;H</div>
@@ -173,7 +173,7 @@
 </div>
 </div>
 <div class="mh-topbar-end" id="mhSlotTopActions"><div class="nav-left">
-<button class="nav-btn btn-ai" onclick="requireVIP('ai', null)"><i class="bx bx-sparkles"></i><span>AI</span></button>
+<button class="nav-btn btn-ai" onclick="requireVIP('ai', null)"><i class="bx bxs-magic-wand"></i><span>AI</span></button>
 <button class="nav-btn btn-vip" onclick="openVIPModalManual()"><i class="bx bx-crown"></i><span>VIP</span></button>
 </div><button class="theme-toggle" onclick="toggleTheme()" title="تبديل الوضع الداكن/المضيء"><i class="bx bx-moon mh-icon-moon"></i><i class="bx bx-sun mh-icon-sun"></i></button></div>
 </header>
@@ -1737,7 +1737,7 @@
 <div class="f-ai-main-actions" style="display: flex; justify-content: flex-end; align-items: center;">
 <div style="display: flex; gap: 8px;">
 <button class="f-ai-btn f-ai-orange" onclick="generateAIQuestions('classify')" style="padding: 10px 15px;"><i class="bx bx-bar-chart-square"></i> تحليل</button>
-<button class="f-ai-btn f-ai-purple" onclick="generateAIQuestions('quiz')" style="padding: 10px 15px;"><i class="bx bx-sparkles"></i> توليد</button>
+<button class="f-ai-btn f-ai-purple" onclick="generateAIQuestions('quiz')" style="padding: 10px 15px;"><i class="bx bxs-magic-wand"></i> توليد</button>
 <button class="f-ai-btn f-ai-blue" onclick="generateAIQuestions('general')" style="padding: 10px 20px;"><i class="bx bx-send"></i> إرسال</button>
 </div>
 </div>
@@ -1781,7 +1781,7 @@
 </div>
 </div>
 <div id="printArea"></div>
-<script src="script.js"></script>
+<script src="script.js?v=5"></script>
 <script src="main.js"></script>
 <!-- سكريبت القوائم العائمة والمراقب الذكي (Observer) -->
 <script>
