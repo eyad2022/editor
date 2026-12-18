@@ -45,9 +45,502 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- 🚀 Neo-Spatial Holo-Prism UI Redesign (Screen Only — Print & Logic 100% Preserved) -->
+  <style id="mh-neospatial-v2">
+    @media screen {
+      :root {
+        --neo-bg: #eef2ff;
+        --neo-surface: rgba(255, 255, 255, 0.84);
+        --neo-surface-solid: rgba(255, 255, 255, 0.94);
+        --neo-surface-soft: #f8fafc;
+        --neo-border: rgba(99, 102, 241, 0.18);
+        --neo-border-strong: rgba(255, 255, 255, 0.95);
+        --neo-primary: #4f46e5;
+        --neo-indigo-deep: #1e1b4b;
+        --neo-violet: #7c3aed;
+        --neo-cyan: #06b6d4;
+        --neo-emerald: #10b981;
+        --neo-text: #0f172a;
+        --neo-sub: #475569;
+        --neo-muted: #64748b;
+        --neo-shadow-1: 0 16px 40px -12px rgba(30, 27, 75, 0.14), 0 2px 6px rgba(79, 70, 229, 0.06);
+        --neo-shadow-2: 0 24px 55px -12px rgba(79, 70, 229, 0.24), 0 0 0 1px rgba(99, 102, 241, 0.2);
+        --neo-grid: rgba(79, 70, 229, 0.048);
+        --neo-orb-1: rgba(99, 102, 241, 0.22);
+        --neo-orb-2: rgba(6, 182, 212, 0.22);
+      }
+
+      body.dark-mode {
+        --neo-bg: #0b1020;
+        --neo-surface: rgba(17, 24, 48, 0.82);
+        --neo-surface-solid: rgba(19, 27, 54, 0.94);
+        --neo-surface-soft: rgba(30, 41, 75, 0.72);
+        --neo-border: rgba(129, 140, 248, 0.24);
+        --neo-border-strong: rgba(129, 140, 248, 0.34);
+        --neo-text: #f1f5f9;
+        --neo-sub: #cbd5e1;
+        --neo-muted: #94a3b8;
+        --neo-indigo-deep: #e0e7ff;
+        --neo-shadow-1: 0 18px 44px -12px rgba(0, 0, 0, 0.52);
+        --neo-shadow-2: 0 26px 60px -12px rgba(79, 70, 229, 0.32), 0 0 0 1px rgba(129, 140, 248, 0.32);
+        --neo-grid: rgba(129, 140, 248, 0.08);
+        --neo-orb-1: rgba(79, 70, 229, 0.22);
+        --neo-orb-2: rgba(6, 182, 212, 0.18);
+        --ui-bg: #0b1020;
+        --ui-container: rgba(19, 27, 54, 0.94);
+        --ui-text: #f1f5f9;
+        --ui-border: rgba(129, 140, 248, 0.24);
+        --ui-input-bg: rgba(15, 23, 42, 0.82);
+      }
+
+      html, body {
+        background: var(--neo-bg) !important;
+        color: var(--neo-text) !important;
+        font-family: 'Cairo', 'Tajawal', sans-serif !important;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+      }
+
+      /* خلفية الشبكة الهندسية وهالات الطاقة (مطابقة لبوابة الطالب والامتحان المباشر) */
+      .mh-cyber-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 12% 16%, rgba(79, 70, 229, 0.14), transparent 42%),
+          radial-gradient(circle at 88% 10%, rgba(6, 182, 212, 0.15), transparent 40%),
+          radial-gradient(circle at 50% 92%, rgba(124, 58, 237, 0.12), transparent 46%);
+      }
+      .mh-cyber-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, var(--neo-grid) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--neo-grid) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(ellipse at center, black 45%, transparent 90%);
+        -webkit-mask-image: radial-gradient(ellipse at center, black 45%, transparent 90%);
+      }
+      .mh-holo-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(78px);
+        animation: mhDriftOrb 18s ease-in-out infinite alternate;
+      }
+      .mh-holo-orb.one {
+        width: 420px; height: 420px;
+        background: var(--neo-orb-1);
+        top: -110px; right: -80px;
+      }
+      .mh-holo-orb.two {
+        width: 380px; height: 380px;
+        background: var(--neo-orb-2);
+        bottom: -90px; left: -70px;
+        animation-delay: -6s;
+      }
+      @keyframes mhDriftOrb {
+        0% { transform: translate(0, 0) scale(1); }
+        100% { transform: translate(-36px, 28px) scale(1.1); }
+      }
+
+      /* 1. كبسولة القيادة العلوية (Floating Glass Navbar) */
+      .top-navbar {
+        top: 12px !important;
+        left: 16px !important;
+        right: 16px !important;
+        height: 70px !important;
+        max-width: 1380px;
+        margin: 0 auto !important;
+        background: var(--neo-surface) !important;
+        backdrop-filter: blur(24px) !important;
+        -webkit-backdrop-filter: blur(24px) !important;
+        border: 1.5px solid var(--neo-border-strong) !important;
+        border-radius: 22px !important;
+        padding: 0 20px !important;
+        box-shadow: var(--neo-shadow-1) !important;
+        transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease !important;
+      }
+      .nav-center {
+        gap: 12px !important;
+      }
+      .nav-center img {
+        border-radius: 12px !important;
+        box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+        border: 1.5px solid rgba(255, 255, 255, 0.8);
+      }
+      .nav-center h2 {
+        background: linear-gradient(135deg, var(--neo-indigo-deep), var(--neo-primary), var(--neo-cyan)) !important;
+        -webkit-background-clip: text !important;
+        background-clip: text !important;
+        -webkit-text-fill-color: transparent !important;
+        text-shadow: none !important;
+        letter-spacing: 0.4px;
+        font-family: 'Cairo', 'Arial Black', sans-serif !important;
+      }
+      body.dark-mode .nav-center h2 {
+        background: linear-gradient(135deg, #f1f5f9, #818cf8, #22d3ee) !important;
+        -webkit-background-clip: text !important;
+        background-clip: text !important;
+        -webkit-text-fill-color: transparent !important;
+        text-shadow: none !important;
+      }
+      .mh-live-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 50px;
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.32);
+        color: #059669;
+        font-size: 10.5px;
+        font-weight: 900;
+        line-height: 1;
+      }
+      body.dark-mode .mh-live-badge {
+        color: #34d399;
+      }
+      .mh-live-dot {
+        width: 7px; height: 7px;
+        border-radius: 50%;
+        background: #10b981;
+        box-shadow: 0 0 8px #10b981;
+        animation: mhPulseDot 1.8s infinite;
+      }
+      @keyframes mhPulseDot {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.4; transform: scale(1.35); }
+      }
+      .theme-toggle {
+        width: 38px; height: 38px;
+        border-radius: 12px;
+        border: 1.5px solid var(--neo-border);
+        background: var(--neo-surface-soft);
+        cursor: pointer;
+        font-size: 18px;
+        display: inline-flex; align-items: center; justify-content: center;
+        transition: all 0.25s ease;
+      }
+      .theme-toggle:hover {
+        border-color: var(--neo-primary);
+        transform: translateY(-2px) rotate(-10deg);
+      }
+
+      /* أزرار الناف بار العصرية */
+      .nav-btn {
+        border-radius: 14px !important;
+        padding: 9px 18px !important;
+        font-size: 13.5px !important;
+        font-weight: 800 !important;
+        transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      }
+      .nav-btn.btn-outline {
+        border: 1.5px solid var(--neo-border) !important;
+        background: var(--neo-surface-soft) !important;
+        color: var(--neo-text) !important;
+      }
+      .nav-btn.btn-outline:hover {
+        border-color: var(--neo-primary) !important;
+        color: var(--neo-primary) !important;
+        transform: translateY(-2px);
+      }
+      .nav-btn.btn-primary {
+        background: linear-gradient(135deg, var(--neo-primary), var(--neo-violet)) !important;
+        border: none !important;
+        box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.45) !important;
+      }
+      .nav-btn.btn-ai {
+        background: linear-gradient(135deg, #4f46e5, #06b6d4) !important;
+        border: none !important;
+        box-shadow: 0 8px 20px -4px rgba(6, 182, 212, 0.4) !important;
+      }
+      .nav-btn.btn-vip {
+        background: linear-gradient(135deg, #f59e0b, #ea580c) !important;
+        border: none !important;
+        box-shadow: 0 8px 20px -4px rgba(245, 158, 11, 0.42) !important;
+      }
+      .nav-btn:hover {
+        transform: translateY(-2px) !important;
+        filter: brightness(1.06);
+      }
+
+      /* 2. الحاوية الرئيسية الزجاجية (Spatial Workspace Card) */
+      .setup-container {
+        position: relative;
+        z-index: 2;
+        margin-top: 102px !important;
+        background: var(--neo-surface-solid) !important;
+        backdrop-filter: blur(26px) !important;
+        -webkit-backdrop-filter: blur(26px) !important;
+        border: 1.5px solid var(--neo-border-strong) !important;
+        border-radius: 30px !important;
+        box-shadow: var(--neo-shadow-1) !important;
+        padding: 30px 32px 34px !important;
+        overflow: visible;
+      }
+      .setup-container::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 14%; right: 14%; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--neo-primary), var(--neo-cyan), var(--neo-violet), transparent);
+        border-radius: 0 0 10px 10px;
+        pointer-events: none;
+      }
+
+      /* 3. التبويبات بنظام Segmented Holo-Tabs */
+      .tabs {
+        background: var(--neo-surface-soft) !important;
+        border: 1.5px solid var(--neo-border) !important;
+        border-radius: 20px !important;
+        padding: 8px !important;
+        box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+        gap: 8px !important;
+        margin-bottom: 24px !important;
+      }
+      body.dark-mode .tabs {
+        background: rgba(15, 23, 42, 0.72) !important;
+        border-color: var(--neo-border) !important;
+      }
+      .tab-btn {
+        border-radius: 14px !important;
+        padding: 11px 22px !important;
+        font-size: 14.5px !important;
+        font-weight: 800 !important;
+        color: var(--neo-muted) !important;
+        border: 1px solid transparent !important;
+        transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      }
+      .tab-btn:hover {
+        background: rgba(79, 70, 229, 0.08) !important;
+        color: var(--neo-primary) !important;
+      }
+      .tab-btn.active {
+        background: linear-gradient(135deg, var(--neo-indigo-deep) 0%, var(--neo-primary) 55%, var(--neo-cyan) 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 10px 24px -6px rgba(79, 70, 229, 0.45) !important;
+        transform: translateY(-1px);
+      }
+
+      /* 4. شريط التحكم المستقبلي والقوائم المنسدلة */
+      .futuristic-control-bar {
+        background: var(--neo-surface-soft) !important;
+        border: 1.5px solid var(--neo-border) !important;
+        border-radius: 20px !important;
+        padding: 12px 18px !important;
+        box-shadow: 0 8px 24px -10px rgba(30, 27, 75, 0.1) !important;
+        margin-bottom: 22px !important;
+      }
+      body.dark-mode .futuristic-control-bar {
+        background: rgba(15, 23, 42, 0.68) !important;
+        border-color: var(--neo-border) !important;
+      }
+      .f-action-btn {
+        border-radius: 12px !important;
+        border: 1.5px solid var(--neo-border) !important;
+        background: var(--neo-surface-solid) !important;
+        color: var(--neo-text) !important;
+      }
+      .f-main-drop-btn {
+        border-radius: 14px !important;
+        padding: 11px 20px !important;
+        font-size: 13.5px !important;
+      }
+      .f-glass-menu {
+        background: var(--neo-surface-solid) !important;
+        border: 1.5px solid var(--neo-border) !important;
+        border-radius: 18px !important;
+        box-shadow: 0 22px 50px -12px rgba(15, 23, 42, 0.22) !important;
+      }
+
+      /* 5. شرائط الأدوات ومحررات الأسئلة والنصوص */
+      .editor-toolbar {
+        background: var(--neo-surface-soft) !important;
+        border: 1.5px solid var(--neo-border) !important;
+        border-bottom: none !important;
+        border-radius: 16px 16px 0 0 !important;
+        padding: 10px 12px !important;
+        box-shadow: none !important;
+      }
+      body.dark-mode .editor-toolbar {
+        background: rgba(15, 23, 42, 0.78) !important;
+        border-color: var(--neo-border) !important;
+      }
+      .editor-toolbar button, .editor-toolbar select {
+        border-radius: 10px !important;
+        border: 1px solid var(--neo-border) !important;
+        background: var(--neo-surface-solid) !important;
+        color: var(--neo-text) !important;
+        font-weight: 700 !important;
+        transition: all 0.2s ease !important;
+      }
+      .editor-toolbar button:hover {
+        border-color: var(--neo-primary) !important;
+        color: var(--neo-primary) !important;
+        transform: translateY(-1px);
+      }
+      .rich-textarea {
+        border: 1.5px solid var(--neo-border) !important;
+        border-radius: 0 0 16px 16px !important;
+        background: var(--neo-surface-solid) !important;
+        color: var(--neo-text) !important;
+        padding: 18px 20px !important;
+        transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+      }
+      .rich-textarea:focus {
+        border-color: var(--neo-primary) !important;
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12) !important;
+      }
+      .editor-area-wrapper {
+        border: 1.5px solid var(--neo-border) !important;
+        border-radius: 0 0 16px 16px !important;
+        background: rgba(226, 232, 240, 0.45) !important;
+      }
+      body.dark-mode .editor-area-wrapper {
+        background: rgba(9, 13, 28, 0.75) !important;
+      }
+
+      /* 6. أزرار التصدير المستقبلية (Clean Bento Action Cards) */
+      .action-buttons {
+        gap: 14px !important;
+        margin-top: 26px !important;
+      }
+      button.action-btn {
+        position: relative;
+        overflow: hidden;
+        animation: none !important;
+        width: 162px !important;
+        min-height: 132px !important;
+        border-radius: 22px !important;
+        border: 1.5px solid rgba(255, 255, 255, 0.35) !important;
+        box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.22) !important;
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, filter 0.28s ease !important;
+      }
+      button.action-btn::after {
+        content: '';
+        position: absolute;
+        top: 0; left: -120%; width: 65%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+        transform: skewX(-24deg);
+        transition: 0.55s;
+        pointer-events: none;
+      }
+      button.action-btn:hover::after {
+        left: 140%;
+      }
+      button.action-btn:hover {
+        transform: translateY(-6px) scale(1.02) !important;
+        box-shadow: 0 22px 38px -10px rgba(79, 70, 229, 0.38) !important;
+        filter: brightness(1.06);
+      }
+      button.action-btn .icon,
+      button.action-btn i {
+        background: rgba(255, 255, 255, 0.22) !important;
+        border: 1px solid rgba(255, 255, 255, 0.35) !important;
+        backdrop-filter: blur(8px);
+        width: 46px !important;
+        height: 46px !important;
+        border-radius: 15px !important;
+      }
+
+      /* 7. الشريط الجانبي العائم (Spatial Settings Dock) */
+      .settings-dock {
+        background: var(--neo-surface) !important;
+        backdrop-filter: blur(26px) !important;
+        -webkit-backdrop-filter: blur(26px) !important;
+        border: 1.5px solid var(--neo-border-strong) !important;
+        border-radius: 26px !important;
+        box-shadow: var(--neo-shadow-1) !important;
+      }
+      .dock-item {
+        background: var(--neo-surface-soft) !important;
+        border: 1.5px solid var(--neo-border) !important;
+        border-radius: 14px !important;
+        color: var(--neo-text) !important;
+        transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+      }
+      .dock-item:hover {
+        background: linear-gradient(135deg, var(--neo-primary), var(--neo-cyan)) !important;
+        color: #ffffff !important;
+        border-color: transparent !important;
+        box-shadow: 0 10px 24px -4px rgba(79, 70, 229, 0.48) !important;
+      }
+
+      /* 8. اللوحات العائمة والنوافذ المنبثقة */
+      .floating-panel {
+        background: var(--neo-surface-solid) !important;
+        backdrop-filter: blur(26px) !important;
+        -webkit-backdrop-filter: blur(26px) !important;
+        border: 1.5px solid var(--neo-border) !important;
+        border-radius: 24px !important;
+        box-shadow: 0 28px 65px -15px rgba(15, 23, 42, 0.28) !important;
+      }
+      .modal-content {
+        border-radius: 26px !important;
+        border: 1.5px solid var(--neo-border) !important;
+        box-shadow: 0 28px 70px -15px rgba(15, 23, 42, 0.35) !important;
+      }
+
+      /* 9. كروت الإحصائيات والفصول داخل LMS */
+      .stat-box {
+        background: var(--neo-surface-soft) !important;
+        border: 1.5px solid var(--neo-border) !important;
+        border-radius: 22px !important;
+        box-shadow: var(--neo-shadow-1) !important;
+        transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+      }
+      .stat-box:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--neo-shadow-2) !important;
+      }
+
+      /* 10. استجابة الموبايل النظيفة */
+      @media (max-width: 768px) {
+        .top-navbar {
+          top: 8px !important;
+          left: 10px !important;
+          right: 10px !important;
+          padding: 10px 14px !important;
+          border-radius: 20px !important;
+        }
+        .mh-live-badge {
+          display: none !important;
+        }
+        .setup-container {
+          margin-top: 196px !important;
+          padding: 16px 14px 20px !important;
+          border-radius: 24px !important;
+          width: calc(100% - 16px) !important;
+          margin-left: auto !important;
+          margin-right: auto !important;
+        }
+        .settings-dock {
+          border-radius: 22px 22px 0 0 !important;
+          border-bottom: none !important;
+          border-left: none !important;
+          border-right: none !important;
+        }
+        button.action-btn {
+          width: calc(50% - 8px) !important;
+          min-height: 118px !important;
+          border-radius: 18px !important;
+        }
+      }
+    }
+  </style>
+
 </head>
 
 <body>
+  <!-- خلفية الشبكة الهندسية وهالات الطاقة (Neo-Spatial Backdrop) -->
+  <div class="mh-cyber-backdrop" aria-hidden="true">
+    <div class="mh-cyber-grid"></div>
+    <div class="mh-holo-orb one"></div>
+    <div class="mh-holo-orb two"></div>
+  </div>
+
   <!-- الناف بار العلوي العصري -->
   <nav class="top-navbar">
     <div class="nav-right" style="position: relative">
@@ -149,10 +642,12 @@
               var(--accent-color)
             );
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
           ">
         M&H EDITOR PRO
       </h2>
+      <span class="mh-live-badge"><span class="mh-live-dot"></span> PRO</span>
       <button class="theme-toggle" onclick="toggleTheme()" title="تبديل الوضع الداكن/المضيء">
         🌙
       </button>
