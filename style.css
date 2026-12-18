@@ -5399,4 +5399,37 @@ body.dark-mode .futuristic-control-bar {
     }
   }
 
+
+  /* ===== v15 FIX: Keep 3x2 grid (2-col mobile, 6-col ultra-wide) even after JS sets style.display = flex/block/grid ===== */
+  #questionActionButtons.action-buttons:not([style*="display: none"]):not([style*="display:none"]) {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  #textActionButtons.action-buttons:not([style*="display: none"]):not([style*="display:none"]) {
+    display: grid !important;
+    grid-template-columns: minmax(240px, 360px) !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+  }
+  #questionActionButtons.action-buttons[style*="display: none"],
+  #questionActionButtons.action-buttons[style*="display:none"],
+  #textActionButtons.action-buttons[style*="display: none"],
+  #textActionButtons.action-buttons[style*="display:none"] {
+    display: none !important;
+  }
+  @media (min-width: 1580px) {
+    #questionActionButtons.action-buttons:not([style*="display: none"]):not([style*="display:none"]) {
+      grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    }
+  }
+  @media (max-width: 1024px) {
+    #questionActionButtons.action-buttons:not([style*="display: none"]):not([style*="display:none"]) {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    #textActionButtons.action-buttons:not([style*="display: none"]):not([style*="display:none"]) {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+  }
+
 }
