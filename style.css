@@ -5154,7 +5154,7 @@ body.dark-mode .futuristic-control-bar {
   /* Kill legacy button.action-btn i { width: 48px; height: 48px; font-size: 32px !important; } */
   #questionActionButtons.action-buttons,
   #textActionButtons.action-buttons {
-    display: grid !important;
+    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 10px !important;
     margin: 0 !important;
@@ -5163,11 +5163,7 @@ body.dark-mode .futuristic-control-bar {
     background: transparent !important;
     box-shadow: none !important;
   }
-  @media (min-width: 1200px) {
-    #questionActionButtons.action-buttons {
-      grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-    }
-  }
+  
 
   #questionActionButtons button.action-btn,
   #textActionButtons button.action-btn {
@@ -5366,6 +5362,40 @@ body.dark-mode .futuristic-control-bar {
     #questionActionButtons button.action-btn .mh-exp-sub,
     #textActionButtons button.action-btn .mh-exp-sub {
       display: none !important;
+    }
+  }
+
+
+  /* ===== v14 FIX: Respect JS display:none on export button groups & prevent desktop label truncation ===== */
+  #questionActionButtons.action-buttons,
+  #textActionButtons.action-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  #questionActionButtons.action-buttons[style*="display: none"],
+  #questionActionButtons.action-buttons[style*="display:none"],
+  #textActionButtons.action-buttons[style*="display: none"],
+  #textActionButtons.action-buttons[style*="display:none"] {
+    display: none !important;
+  }
+  #textActionButtons.action-buttons {
+    grid-template-columns: minmax(240px, 360px) !important;
+    justify-content: flex-start !important;
+  }
+  /* Only use 6 columns on truly wide screens (1580px+) where labels never truncate */
+  @media (min-width: 1580px) {
+    #questionActionButtons.action-buttons {
+      grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    }
+  }
+  /* Mobile: keep clean 2-column grid & respect display:none */
+  @media (max-width: 1024px) {
+    #questionActionButtons.action-buttons {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    #textActionButtons.action-buttons {
+      grid-template-columns: minmax(0, 1fr) !important;
     }
   }
 
