@@ -5592,29 +5592,140 @@ function copyExamLink() {
 }
 
 // دالة تحميل الـ QR Code كصورة PNG
-function downloadExamQR() {
-    const qrContainer = document.getElementById('generatedExamQR');
-    if (!qrContainer) return;
-    const canvas = qrContainer.querySelector('canvas');
-    const img = qrContainer.querySelector('img');
-    const code = (document.getElementById('generatedExamCode')?.innerText || 'EXAM').trim();
+function drawRoundedRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+}
 
-    if (canvas) {
+function exportStyledQRCard(qrContainer, examCode, examTitle) {
+    if (!qrContainer) return;
+    const srcCanvas = qrContainer.querySelector('canvas');
+    const srcImg = qrContainer.querySelector('img');
+    const code = String(examCode || 'EXAM').trim();
+    const title = String(examTitle || 'امتحان إلكتروني مباشر').trim();
+
+    const triggerCardDownload = (qrSource) => {
+        const W = 1000, H = 1280;
+        const out = document.createElement('canvas');
+        out.width = W;
+        out.height = H;
+        const ctx = out.getContext('2d');
+
+        // خلفية بيضاء صافية (مناسبة للطباعة والموبايل والوضع الليلي)
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(0, 0, W, H);
+
+        // البطاقة الرئيسية البيضاء بحواف دائرية
+        drawRoundedRectPath(ctx, 48, 48, W - 96, H - 96, 44);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.stroke();
+
+        // شريط علوي أنيق متدرج
+        ctx.save();
+        drawRoundedRectPath(ctx, 48, 48, W - 96, 210, 44);
+        ctx.clip();
+        const grad = ctx.createLinearGradient(48, 48, W - 48, 258);
+        grad.addColorStop(0, '#4f46e5');
+        grad.addColorStop(1, '#7c3aed');
+        ctx.fillStyle = grad;
+        ctx.fillRect(48, 48, W - 96, 210);
+        ctx.restore();
+
+        // عنوان الامتحان والوصف
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 46px Cairo, Arial, sans-serif';
+        const shortTitle = title.length > 28 ? title.slice(0, 28) + '...' : title;
+        ctx.fillText(shortTitle, W / 2, 138);
+
+        ctx.fillStyle = '#e0e7ff';
+        ctx.font = 'bold 26px Cairo, Arial, sans-serif';
+        ctx.fillText('امسح الكود بكاميرا الموبايل لبدء الامتحان', W / 2, 198);
+
+        // إطار أبيض واسع (Quiet Zone) حوالين الـ QR لضمان مسح فوري
+        const frameSize = 680;
+        const frameX = (W - frameSize) / 2;
+        const frameY = 305;
+        drawRoundedRectPath(ctx, frameX, frameY, frameSize, frameSize, 32);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.stroke();
+
+        // رسم الـ QR بدقة عالية بدون تغبيش
+        const qrSize = 560;
+        const qrX = (W - qrSize) / 2;
+        const qrY = frameY + (frameSize - qrSize) / 2;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(qrX - 24, qrY - 24, qrSize + 48, qrSize + 48);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(qrSource, qrX, qrY, qrSize, qrSize);
+        ctx.imageSmoothingEnabled = true;
+
+        // شارة كود الامتحان بالأسفل
+        const pillW = 540, pillH = 88;
+        const pillX = (W - pillW) / 2, pillY = 1030;
+        drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 24);
+        ctx.fillStyle = '#f5f3ff';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#c4b5fd';
+        ctx.stroke();
+
+        ctx.fillStyle = '#5b21b6';
+        ctx.font = 'bold 34px Cairo, Arial, sans-serif';
+        ctx.fillText(`كود الامتحان: ${code}`, W / 2, pillY + 56);
+
+        // تذييل خفيف
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'bold 23px Cairo, Arial, sans-serif';
+        ctx.fillText('كل طالب يدخل بكوده الفريد • M&H Editor Pro', W / 2, 1175);
+
         const link = document.createElement('a');
         link.download = `QR_${code}.png`;
-        link.href = canvas.toDataURL('image/png');
+        link.href = out.toDataURL('image/png', 1.0);
         link.click();
-        showToast('تم تحميل صورة الـ QR Code بنجاح 💾', 'success');
-    } else if (img && img.src) {
-        const link = document.createElement('a');
-        link.download = `QR_${code}.png`;
-        link.href = img.src;
-        link.target = '_blank';
-        link.click();
-        showToast('تم فتح صورة الـ QR Code للتحميل 💾', 'success');
+        showToast('تم تحميل بطاقة الـ QR Code بجودة عالية للطباعة والمشاركة 💾', 'success');
+    };
+
+    if (srcCanvas) {
+        triggerCardDownload(srcCanvas);
+    } else if (srcImg && srcImg.src) {
+        const loader = new Image();
+        loader.crossOrigin = 'anonymous';
+        loader.onload = () => triggerCardDownload(loader);
+        loader.onerror = () => {
+            const link = document.createElement('a');
+            link.download = `QR_${code}.png`;
+            link.href = srcImg.src;
+            link.target = '_blank';
+            link.click();
+            showToast('تم فتح صورة الـ QR Code للتحميل 💾', 'success');
+        };
+        loader.src = srcImg.src;
     }
 }
 
+function downloadExamQR() {
+    const qrContainer = document.getElementById('generatedExamQR');
+    const code = (document.getElementById('generatedExamCode')?.innerText || 'EXAM').trim();
+    const title = (document.getElementById('onlineExamTitle')?.value || 'امتحان إلكتروني مباشر').trim();
+    exportStyledQRCard(qrContainer, code, title);
+}
 // عرض الـ QR Code لامتحان منشور مسبقاً من داخل "إدارة الامتحانات"
 function openExamQRPopup(examCode, examTitle) {
     const existing = document.getElementById('quickQrPopup');
@@ -6038,20 +6149,10 @@ function downloadQRResultsCSV(examCode) {
 
 function downloadQuickQR(examCode) {
     const wrap = document.getElementById('quickQrCanvasWrap');
-    if (!wrap) return;
-    const canvas = wrap.querySelector('canvas');
-    if (canvas) {
-        const link = document.createElement('a');
-        link.download = `QR_${examCode}.png`;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-        showToast('تم تحميل صورة الـ QR Code بنجاح 💾', 'success');
-    }
+    const titleEl = document.querySelector('#quickQrPopup h3');
+    const title = titleEl ? titleEl.innerText.trim() : 'امتحان إلكتروني مباشر';
+    exportStyledQRCard(wrap, examCode, title);
 }
-/* ========================================================
-   🌐 مركز إدارة الامتحانات السحابية (النظام الفوري السريع)
-   ======================================================== */
-
 // 1. متغير عالمي لحفظ الامتحانات في الذاكرة لتسريع الفتح 10 أضعاف
 window.teacherExamsCache = null;
 
