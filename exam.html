@@ -832,15 +832,17 @@
         <input id="studentNameInput" class="input" type="text" placeholder="اكتب اسمك الثلاثي هنا..." />
       </div>
       <div class="field">
-        <label for="studentCodeInput">رقم الجلوس أو رقم الهاتف <span style="color:var(--text-muted); font-weight:600;">(اختياري)</span></label>
-        <input id="studentCodeInput" class="input" type="text" placeholder="مثال: 01012345678 أو رقم الجلوس" />
+        <label for="studentCodeInput">كود الطالب * <span style="color:#7c3aed; font-weight:700;">(يُستخدم مرة واحدة فقط)</span></label>
+        <input id="studentCodeInput" class="input" type="text" required autocomplete="off"
+          placeholder="أدخل كود الدخول الخاص بك (مثال: K7M9P2)"
+          style="direction: ltr; text-align: center; font-family: monospace; font-weight: 900; letter-spacing: 2px; text-transform: uppercase;" />
       </div>
 
       <div style="background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); color: #b45309; padding: 10px 14px; border-radius: 14px; font-size: 12.5px; font-weight: 800; margin-bottom: 16px; text-align: right; line-height: 1.6;">
         <i class="bx bx-shield-alt-2"></i> يعمل نظام المراقبة تلقائياً أثناء الامتحان: يُرجى عدم مغادرة الصفحة أو استخدام النسخ (3 تحذيرات وتُسحب الورقة تلقائياً).
       </div>
 
-      <button type="button" class="btn btn-emerald" onclick="startDirectExam()">
+      <button type="button" class="btn btn-emerald" id="startExamBtn" onclick="startDirectExam()">
         <i class="bx bx-rocket"></i> ابدأ الامتحان الآن
       </button>
     </section>
@@ -1121,18 +1123,7 @@
           return;
         }
 
-        // فحص إذا كان هذا الجهاز قد سلّم بالفعل
-        try {
-          const prevRes = await db.collection('online_exams').doc(examCode).collection('results').doc(deviceId).get();
-          if (prevRes.exists) {
-            const p = prevRes.data();
-            const msg = examData.showResults
-              ? `تم التسليم سابقاً باسم (${p.studentName || 'طالب'}) — نتيجتك: ${p.score} / ${p.total}`
-              : `تم تسليم الامتحان سابقاً باسم (${p.studentName || 'طالب'}) بنجاح.`;
-            showStatus('لقد أتممت هذا الامتحان بالفعل', msg, 'bx-check-double', 'linear-gradient(135deg, #10b981, #059669)');
-            return;
-          }
-        } catch (e) {}
+        // التحقق من تكرار الامتحان يتم الآن عبر كود الطالب الفريد (مرة واحدة فقط) في شاشة الدخول
 
         const now = getCurrentTrustedTime();
 
@@ -1190,13 +1181,20 @@
       schedInterval = setInterval(tick, 1000);
     }
 
-    // بدء حل الامتحان
-    function startDirectExam() {
+    // بدء حل الامتحان مع التحقق الإجباري من كود الطالب الفريد
+    async function startDirectExam() {
       studentName = document.getElementById('studentNameInput').value.trim();
-      studentCode = document.getElementById('studentCodeInput').value.trim();
+      studentCode = document.getElementById('studentCodeInput').value.trim().toUpperCase().replace(/\s+/g, '');
+
       if (studentName.length < 3) {
         showToast('يرجى كتابة اسمك بالكامل (3 أحرف على الأقل)', 'error');
         document.getElementById('studentNameInput').focus();
+        return;
+      }
+
+      if (studentCode.length < 3) {
+        showToast('كود الطالب إجباري! يرجى إدخال الكود الذي استلمته من المعلم.', 'error');
+        document.getElementById('studentCodeInput').focus();
         return;
       }
 
@@ -1205,12 +1203,54 @@
         return;
       }
 
+      const startBtn = document.getElementById('startExamBtn');
+      const origHtml = startBtn ? startBtn.innerHTML : '';
+      if (startBtn) {
+        startBtn.disabled = true;
+        startBtn.innerHTML = '<i class="bx bx-loader-alt bx-spin"></i> جاري التحقق من كود الطالب...';
+      }
+
+      try {
+        const codeDoc = await db.collection('online_exams').doc(examCode).collection('qr_codes').doc(studentCode).get();
+        if (!codeDoc.exists) {
+          showToast('❌ كود الطالب غير صحيح أو غير مسجل لهذا الامتحان!', 'error');
+          document.getElementById('studentCodeInput').focus();
+          return;
+        }
+        const cData = codeDoc.data() || {};
+        if (cData.used === true) {
+          const usedMsg = cData.usedBy
+            ? `🔒 هذا الكود استُخدم بالفعل باسم (${cData.usedBy})! لا يمكن إعادة الامتحان.`
+            : '🔒 هذا الكود تم استخدامه بالفعل! لا يمكن إعادة الامتحان.';
+          showToast(usedMsg, 'error');
+          return;
+        }
+
+        const prevRes = await db.collection('online_exams').doc(examCode).collection('results').doc(studentCode).get();
+        if (prevRes.exists) {
+          const p = prevRes.data() || {};
+          const msg = examData.showResults
+            ? `تم التسليم سابقاً بهذا الكود باسم (${p.studentName || 'طالب'}) — نتيجتك: ${p.score} / ${p.total}`
+            : `تم تسليم الامتحان سابقاً بهذا الكود باسم (${p.studentName || 'طالب'}) بنجاح.`;
+          showStatus('هذا الكود استُخدم بالفعل', msg, 'bx-lock-alt', 'linear-gradient(135deg, #e11d48, #be123c)');
+          return;
+        }
+      } catch (err) {
+        showToast('تعذّر التحقق من الكود الآن: ' + err.message, 'error');
+        return;
+      } finally {
+        if (startBtn) {
+          startBtn.disabled = false;
+          startBtn.innerHTML = origHtml;
+        }
+      }
+
       studentAnswers = {};
       currentIndex = 0;
       displayMode = 'step';
 
       document.getElementById('hudTitle').innerText = examData.title || 'امتحان إلكتروني';
-      document.getElementById('hudStudent').innerText = studentCode ? `${studentName} • ${studentCode}` : studentName;
+      document.getElementById('hudStudent').innerText = `${studentName} • ${studentCode}`;
 
       showView('viewExam');
       activateAntiCheat();
@@ -1447,15 +1487,29 @@
       showView('viewResult');
 
       try {
-        await db.collection('online_exams').doc(examCode).collection('results').doc(deviceId).set({
-          studentIdentifier: studentCode || studentName,
+        const resultDocId = studentCode;
+        await db.collection('online_exams').doc(examCode).collection('results').doc(resultDocId).set({
+          studentIdentifier: studentCode,
           studentName: studentName,
+          deviceId: deviceId,
           score: correctCount,
           total: totalAuto,
           answers: finalAnswers,
           accessMode: 'qr',
           submittedAt: firebase.firestore.FieldValue.serverTimestamp()
         });
+
+        try {
+          await db.collection('online_exams').doc(examCode).collection('qr_codes').doc(studentCode).update({
+            used: true,
+            usedBy: studentName,
+            score: correctCount,
+            total: totalAuto,
+            usedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } catch (codeUpdErr) {
+          console.warn('Code update note:', codeUpdErr);
+        }
 
         if (examData.showResults) {
           const pct = totalAuto > 0 ? Math.round((correctCount / totalAuto) * 100) : 0;
