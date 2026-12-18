@@ -5350,12 +5350,16 @@ function togglePublishModeUI() {
     if (!modeEl || !hintEl) return;
 
     const mode = modeEl.value;
+    const qrCfgBox = document.getElementById('qrCodesConfigBox');
     if (mode === 'code') {
         hintEl.innerText = 'سيظهر الامتحان تلقائياً للطلاب المسجلين في الفصل المختار داخل منصة الطالب.';
+        if (qrCfgBox) qrCfgBox.style.display = 'none';
     } else if (mode === 'qr') {
-        hintEl.innerText = 'سيتم توليد QR Code خاص يدخل منه الطالب مباشرة للامتحان بدون تسجيل دخول (لن يظهر في لوحة المنصة).';
+        hintEl.innerText = 'سيتم توليد QR Code خاص + أكواد طلاب لمرة واحدة فقط يدخل منها الطالب مباشرة للامتحان (لن يظهر في لوحة المنصة).';
+        if (qrCfgBox) qrCfgBox.style.display = 'block';
     } else {
-        hintEl.innerText = 'سيظهر الامتحان في منصة الطالب وفي نفس الوقت سيتولد QR Code للدخول المباشر.';
+        hintEl.innerText = 'سيظهر الامتحان في منصة الطالب وفي نفس الوقت سيتولد QR Code وأكواد دخول فردية للدخول المباشر.';
+        if (qrCfgBox) qrCfgBox.style.display = 'block';
     }
 }
 
@@ -5379,6 +5383,10 @@ async function openPublishOnlineModal() {
 
     const qrContainer = document.getElementById('generatedExamQR');
     if (qrContainer) qrContainer.innerHTML = '';
+    const codesBox = document.getElementById('publishGeneratedCodesBox');
+    if (codesBox) codesBox.style.display = 'none';
+    const codesCountInput = document.getElementById('qrStudentCodesCount');
+    if (codesCountInput && !codesCountInput.value) codesCountInput.value = '30';
 
     const btnConfirm = document.getElementById('btnConfirmPublish');
     btnConfirm.style.display = 'flex';
@@ -5430,6 +5438,15 @@ async function publishExamToCloud() {
 
     if (startTimestamp && startTimestamp >= endTimestamp) {
         return showToast('⚠️ موعد بداية الامتحان يجب أن يكون قبل موعد النهاية!', 'error');
+    }
+
+    let qrCodesCount = 0;
+    if (accessMode === 'qr' || accessMode === 'both') {
+        const countEl = document.getElementById('qrStudentCodesCount');
+        qrCodesCount = parseInt(countEl ? countEl.value : '30', 10);
+        if (!Number.isFinite(qrCodesCount) || qrCodesCount < 1 || qrCodesCount > 500) {
+            return showToast('⚠️ يرجى تحديد عدد أكواد الطلاب للـ QR بين 1 و 500', 'error');
+        }
     }
 
     const examCode = Math.random().toString(36).substring(2, 7).toUpperCase();
@@ -5527,6 +5544,22 @@ async function publishExamToCloud() {
             qrSection.style.display = 'none';
         }
 
+        if ((accessMode === 'qr' || accessMode === 'both') && qrCodesCount > 0) {
+            const newCodes = await generateUniqueStudentCodesBatch(examCode, qrCodesCount);
+            window._lastGeneratedQRCodes = newCodes;
+            window._lastGeneratedQRExamCode = examCode;
+            const codesBox = document.getElementById('publishGeneratedCodesBox');
+            const countBadge = document.getElementById('publishCodesCountBadge');
+            const grid = document.getElementById('publishGeneratedCodesGrid');
+            if (countBadge) countBadge.innerText = newCodes.length;
+            if (grid) {
+                grid.innerHTML = newCodes.map(c =>
+                    `<div style="background:#f5f3ff; border:1px solid #ddd6fe; color:#5b21b6; font-family:monospace; font-weight:900; font-size:13px; padding:6px 4px; border-radius:8px; text-align:center; user-select:all;">${c}</div>`
+                ).join('');
+            }
+            if (codesBox) codesBox.style.display = 'block';
+        }
+
         showToast('✅ تم رفع الامتحان وتجهيزه بنجاح!', 'success');
     } catch (e) {
         showToast('❌ حدث خطأ: ' + e.message, 'error');
@@ -5611,6 +5644,250 @@ function openExamQRPopup(examCode, examTitle) {
     } else {
         wrap.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(directUrl)}" alt="QR Code" style="width:210px;height:210px;">`;
     }
+}
+
+// ================= نظام أكواد الطلاب الفريدة للامتحانات المباشرة (QR) =================
+window._lastGeneratedQRCodes = [];
+window._lastGeneratedQRExamCode = '';
+
+function generateRandomQRStudentCode(len = 6) {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = '';
+    for (let i = 0; i < len; i++) {
+        out += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return out;
+}
+
+async function generateUniqueStudentCodesBatch(examCode, count) {
+    const user = auth.currentUser;
+    if (!user) throw new Error('يجب تسجيل الدخول أولاً');
+    const colRef = db.collection('online_exams').doc(examCode).collection('qr_codes');
+
+    // جلب الأكواد الموجودة مسبقاً لتفادي أي تكرار
+    const existingSet = new Set();
+    try {
+        const snap = await colRef.get();
+        snap.forEach(doc => existingSet.add(doc.id));
+    } catch (e) {}
+
+    const created = [];
+    let guard = 0;
+    while (created.length < count && guard < count * 20) {
+        guard++;
+        const code = generateRandomQRStudentCode(6);
+        if (existingSet.has(code)) continue;
+        existingSet.add(code);
+        created.push(code);
+    }
+
+    // الكتابة على دفعات بحد أقصى 400 لكل Batch
+    const CHUNK = 400;
+    for (let i = 0; i < created.length; i += CHUNK) {
+        const slice = created.slice(i, i + CHUNK);
+        const batch = db.batch();
+        slice.forEach(code => {
+            batch.set(colRef.doc(code), {
+                code: code,
+                examCode: examCode,
+                teacherId: user.uid,
+                used: false,
+                usedBy: null,
+                score: null,
+                total: null,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                usedAt: null
+            });
+        });
+        await batch.commit();
+    }
+    return created;
+}
+
+function copyLastGeneratedQRCodes() {
+    const list = window._lastGeneratedQRCodes || [];
+    if (!list.length) return showToast('لا توجد أكواد لنسخها', 'error');
+    navigator.clipboard.writeText(list.join('\n')).then(() => {
+        showToast(`تم نسخ ${list.length} كود طالب بنجاح 📋`, 'success');
+    });
+}
+
+function downloadLastGeneratedQRCodes() {
+    const list = window._lastGeneratedQRCodes || [];
+    const examCode = window._lastGeneratedQRExamCode || 'EXAM';
+    if (!list.length) return showToast('لا توجد أكواد لتحميلها', 'error');
+    const content = `أكواد الطلاب للامتحان (${examCode})\nالعدد: ${list.length}\n========================\n` + list.map((c, i) => `${i + 1}. ${c}`).join('\n');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `StudentCodes_${examCode}.txt`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('تم تحميل ملف أكواد الطلاب بنجاح 💾', 'success');
+}
+
+async function openExamStudentCodesPopup(examCode, examTitle) {
+    const existing = document.getElementById('studentCodesPopup');
+    if (existing) existing.remove();
+
+    const safeTitle = String(examTitle || examCode).replace(/"/g, '&quot;');
+    const popupHtml = `
+    <div id="studentCodesPopup" class="custom-modal" style="display:flex; z-index: 10000001; position: fixed; inset: 0; background: rgba(15,23,42,0.85); justify-content: center; align-items: center; backdrop-filter: blur(6px); padding: 14px;">
+        <div class="modal-content" style="max-width: 720px; width: 100%; max-height: 90vh; overflow-y: auto; text-align: right; background: #fff; padding: 24px; border-radius: 20px; border-top: 6px solid #7c3aed;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px;">
+                <div>
+                    <h3 style="margin:0 0 4px 0; color:#1e293b; font-size:19px;">🔑 أكواد الطلاب الفريدة (QR)</h3>
+                    <div style="font-size:13px; color:#64748b; font-weight:bold;">${safeTitle} • كود الامتحان: <span style="color:#7c3aed; font-family:monospace;">${examCode}</span></div>
+                </div>
+                <button type="button" onclick="document.getElementById('studentCodesPopup').remove()" style="background:#fee2e2; color:#ef4444; border:none; width:36px; height:36px; border-radius:10px; font-weight:900; cursor:pointer; font-size:18px;">×</button>
+            </div>
+
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:14px; text-align:center;">
+                <div style="background:#f5f3ff; border:1px solid #ddd6fe; padding:10px; border-radius:12px;">
+                    <div id="scTotalCount" style="font-size:22px; font-weight:900; color:#6d28d9;">0</div>
+                    <div style="font-size:12px; color:#64748b; font-weight:bold;">إجمالي الأكواد</div>
+                </div>
+                <div style="background:#ecfdf5; border:1px solid #a7f3d0; padding:10px; border-radius:12px;">
+                    <div id="scAvailableCount" style="font-size:22px; font-weight:900; color:#059669;">0</div>
+                    <div style="font-size:12px; color:#64748b; font-weight:bold;">متاح للاستخدام</div>
+                </div>
+                <div style="background:#fff1f2; border:1px solid #fecdd3; padding:10px; border-radius:12px;">
+                    <div id="scUsedCount" style="font-size:22px; font-weight:900; color:#e11d48;">0</div>
+                    <div style="font-size:12px; color:#64748b; font-weight:bold;">تم استخدامه</div>
+                </div>
+            </div>
+
+            <div style="background:#f8fafc; border:1.5px dashed #c4b5fd; padding:12px; border-radius:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px;">
+                <label style="font-size:13px; font-weight:900; color:#4c1d95;">عدد الأكواد الجديدة:</label>
+                <input type="number" id="scAddCountInput" min="1" max="500" value="10" style="width:90px; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-weight:900; text-align:center; font-family:inherit;">
+                <button type="button" id="scAddBtn" onclick="addMoreExamStudentCodes('${examCode}')" style="background:linear-gradient(135deg,#7c3aed,#a855f7); color:#fff; border:none; padding:9px 16px; border-radius:10px; font-weight:900; cursor:pointer; font-family:inherit;">+ توليد أكواد</button>
+                <div style="margin-right:auto; display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" onclick="copyPopupQRCodes('${examCode}', true)" style="background:#10b981; color:#fff; border:none; padding:8px 12px; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer; font-family:inherit;">📋 نسخ المتاح</button>
+                    <button type="button" onclick="copyPopupQRCodes('${examCode}', false)" style="background:#3b82f6; color:#fff; border:none; padding:8px 12px; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer; font-family:inherit;">📋 نسخ الكل</button>
+                    <button type="button" onclick="downloadPopupQRCodes('${examCode}')" style="background:#0f172a; color:#fff; border:none; padding:8px 12px; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer; font-family:inherit;">💾 TXT</button>
+                </div>
+            </div>
+
+            <div id="scCodesTableWrap" style="max-height: 360px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 12px;">
+                <div style="padding:24px; text-align:center; color:#64748b; font-weight:bold;">جاري تحميل الأكواد... ⏳</div>
+            </div>
+        </div>
+    </div>`;
+    document.body.insertAdjacentHTML('beforeend', popupHtml);
+    await refreshExamStudentCodesPopup(examCode);
+}
+
+async function refreshExamStudentCodesPopup(examCode) {
+    const wrap = document.getElementById('scCodesTableWrap');
+    if (!wrap) return;
+    try {
+        const snap = await db.collection('online_exams').doc(examCode).collection('qr_codes').get();
+        const rows = [];
+        snap.forEach(doc => rows.push({ id: doc.id, ...doc.data() }));
+        rows.sort((a, b) => Number(Boolean(a.used)) - Number(Boolean(b.used)) || a.id.localeCompare(b.id));
+
+        window._activePopupQRCodes = rows;
+        const total = rows.length;
+        const used = rows.filter(r => r.used).length;
+        const avail = total - used;
+        const elT = document.getElementById('scTotalCount');
+        const elA = document.getElementById('scAvailableCount');
+        const elU = document.getElementById('scUsedCount');
+        if (elT) elT.innerText = total;
+        if (elA) elA.innerText = avail;
+        if (elU) elU.innerText = used;
+
+        if (rows.length === 0) {
+            wrap.innerHTML = `<div style="padding:26px; text-align:center; color:#64748b; font-weight:bold;">لا توجد أكواد بعد لهذا الامتحان. اكتب عدد الطلاب بالأعلى واضغط "+ توليد أكواد".</div>`;
+            return;
+        }
+
+        wrap.innerHTML = `<table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead style="position:sticky; top:0; background:#f1f5f9; z-index:1;">
+                <tr>
+                    <th style="padding:10px; text-align:right; color:#334155;">#</th>
+                    <th style="padding:10px; text-align:center; color:#334155;">كود الطالب</th>
+                    <th style="padding:10px; text-align:center; color:#334155;">الحالة</th>
+                    <th style="padding:10px; text-align:right; color:#334155;">استخدمه</th>
+                    <th style="padding:10px; text-align:center; color:#334155;">إجراء</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${rows.map((r, i) => `
+                    <tr style="border-top:1px solid #e2e8f0; background:${r.used ? '#fff1f2' : '#fff'};">
+                        <td style="padding:8px 10px; color:#64748b; font-weight:bold;">${i + 1}</td>
+                        <td style="padding:8px 10px; text-align:center; font-family:monospace; font-weight:900; font-size:14px; color:#4c1d95; direction:ltr; user-select:all;">${r.code || r.id}</td>
+                        <td style="padding:8px 10px; text-align:center;">
+                            ${r.used
+                                ? '<span style="background:#ffe4e6; color:#e11d48; padding:3px 8px; border-radius:6px; font-weight:900; font-size:11px;">🔒 مستخدم</span>'
+                                : '<span style="background:#d1fae5; color:#059669; padding:3px 8px; border-radius:6px; font-weight:900; font-size:11px;">✅ متاح</span>'}
+                        </td>
+                        <td style="padding:8px 10px; color:#334155; font-weight:bold;">
+                            ${r.used ? `${r.usedBy || 'طالب'}${r.total ? ` (${r.score}/${r.total})` : ''}` : '—'}
+                        </td>
+                        <td style="padding:8px 10px; text-align:center;">
+                            ${r.used
+                                ? '<span style="color:#94a3b8; font-size:11px;">مقفول</span>'
+                                : `<button type="button" onclick="deleteSingleQRStudentCode('${examCode}', '${r.id}')" style="background:#fee2e2; color:#ef4444; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;">حذف</button>`}
+                        </td>
+                    </tr>`).join('')}
+            </tbody>
+        </table>`;
+    } catch (e) {
+        wrap.innerHTML = `<div style="padding:20px; text-align:center; color:#ef4444; font-weight:bold;">خطأ في جلب الأكواد: ${e.message}</div>`;
+    }
+}
+
+async function addMoreExamStudentCodes(examCode) {
+    const input = document.getElementById('scAddCountInput');
+    const btn = document.getElementById('scAddBtn');
+    const count = parseInt(input ? input.value : '0', 10);
+    if (!Number.isFinite(count) || count < 1 || count > 500) {
+        return showToast('يرجى إدخال عدد صحيح بين 1 و 500', 'error');
+    }
+    try {
+        if (btn) { btn.disabled = true; btn.innerText = 'جاري التوليد... ⏳'; }
+        await generateUniqueStudentCodesBatch(examCode, count);
+        showToast(`✅ تم توليد ${count} كود طالب جديد بنجاح!`, 'success');
+        await refreshExamStudentCodesPopup(examCode);
+    } catch (e) {
+        showToast('❌ خطأ: ' + e.message, 'error');
+    } finally {
+        if (btn) { btn.disabled = false; btn.innerText = '+ توليد أكواد'; }
+    }
+}
+
+async function deleteSingleQRStudentCode(examCode, codeId) {
+    try {
+        await db.collection('online_exams').doc(examCode).collection('qr_codes').doc(codeId).delete();
+        showToast('تم حذف الكود', 'success');
+        await refreshExamStudentCodesPopup(examCode);
+    } catch (e) {
+        showToast('❌ تعذّر حذف الكود: ' + e.message, 'error');
+    }
+}
+
+function copyPopupQRCodes(examCode, onlyAvailable) {
+    const rows = window._activePopupQRCodes || [];
+    const target = onlyAvailable ? rows.filter(r => !r.used) : rows;
+    if (!target.length) return showToast('لا توجد أكواد لنسخها', 'error');
+    navigator.clipboard.writeText(target.map(r => r.code || r.id).join('\n')).then(() => {
+        showToast(`تم نسخ ${target.length} كود ${onlyAvailable ? 'متاح' : ''} 📋`, 'success');
+    });
+}
+
+function downloadPopupQRCodes(examCode) {
+    const rows = window._activePopupQRCodes || [];
+    if (!rows.length) return showToast('لا توجد أكواد لتحميلها', 'error');
+    const lines = rows.map((r, i) => `${i + 1}. ${r.code || r.id} — ${r.used ? `مستخدم (${r.usedBy || 'طالب'})` : 'متاح'}`);
+    const content = `أكواد الطلاب للامتحان (${examCode})\nالإجمالي: ${rows.length}\n========================\n` + lines.join('\n');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `StudentCodes_${examCode}.txt`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('تم تحميل ملف الأكواد بنجاح 💾', 'success');
 }
 
 function downloadQuickQR(examCode) {
@@ -5731,7 +6008,8 @@ function renderExamsListUI(exams, safeTime = Date.now()) {
         let safeTitleAttr = String(data.title || '').replace(/'/g, "\'");
 
         let qrBtnHtml = (mode === 'qr' || mode === 'both')
-            ? `<button onclick="openExamQRPopup('${data.id}', '${safeTitleAttr}')" title="عرض وتحميل QR Code" style="background: #0f172a; color: #fff; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; transition: 0.2s;"><i class='bx bx-qr'></i> عرض QR</button>`
+            ? `<button onclick="openExamQRPopup('${data.id}', '${safeTitleAttr}')" title="عرض وتحميل QR Code" style="background: #0f172a; color: #fff; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; transition: 0.2s;"><i class='bx bx-qr'></i> عرض QR</button>
+               <button onclick="openExamStudentCodesPopup('${data.id}', '${safeTitleAttr}')" title="توليد وإدارة أكواد الطلاب الفريدة" style="background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; transition: 0.2s;"><i class='bx bx-key'></i> أكواد الطلاب</button>`
             : '';
 
         html += `
