@@ -5078,8 +5078,8 @@ async function syncOnlineScores(classId, classrooms, targetClass) {
         let refreshBtn = document.getElementById('btnRefreshScores');
         if (refreshBtn) refreshBtn.innerHTML = "<i class='bx bx-loader-alt bx-spin'></i> جاري السحب...";
 
-        // 🚀 السحر هنا: نطلب من السيرفر "امتحانات هذا الفصل فقط" + "الامتحانات العامة" + "الواجبات المخفية"!
-        // هذا يمنع تحميل مئات الامتحانات غير المرتبطة بالفصل الحالي.
+        // 🔒 عزل ذكي للفصل: نجلب امتحانات هذا الفصل + العام + الواجب المخفي،
+        // مع عرض درجات طلاب هذا الفصل فقط ومنع تسرب طلاب الفصول الأخرى أو الـ QR
         const examsSnap = await db.collection('online_exams')
             .where('teacherId', '==', user.uid)
             .where('classId', 'in', [classId, 'all', 'hidden_homework'])
@@ -5092,6 +5092,8 @@ async function syncOnlineScores(classId, classrooms, targetClass) {
 
         const fetchPromises = examsSnap.docs.map(async (examDoc) => {
             let examData = examDoc.data();
+            // تجاهل امتحانات الـ QR داخل كشف الفصل (لها شاشة نتائج مستقلة)
+            if (examData.accessMode === 'qr') return;
             const examTitle = examData.title || "امتحان بدون عنوان";
             
             // جلب نتائج هذا الامتحان المخصص فقط
@@ -5099,6 +5101,8 @@ async function syncOnlineScores(classId, classrooms, targetClass) {
 
             resultsSnap.forEach(resDoc => {
                 let resData = resDoc.data();
+                // تجاهل تسليمات الـ QR الفردية داخل جدول الفصل حتى لا تظهر كطالب مجهول
+                if (resData.accessMode === 'qr') return;
                 let rawIdentifier = resData.studentIdentifier || resData.studentName || "غير معروف";
                 
                 let identifier = "غير معروف";
@@ -5138,7 +5142,8 @@ async function syncOnlineScores(classId, classrooms, targetClass) {
                         student.examRecords[examDoc.id] = newRecord;
                         updated = true;
                     }
-                } else {
+                } else if (examData.classId === classId) {
+                    // لا نعرض "طالب مجهول" إلا لو كان الامتحان خاصاً بهذا الفصل نفسه
                     unlinkedResults.push({ code: rawIdentifier, record: newRecord });
                 }
             });
@@ -5890,6 +5895,147 @@ function downloadPopupQRCodes(examCode) {
     showToast('تم تحميل ملف الأكواد بنجاح 💾', 'success');
 }
 
+// ================= شاشة نتائج امتحانات الـ QR المستقلة =================
+async function openExamResultsPopup(examCode, examTitle) {
+    const existing = document.getElementById('qrResultsPopup');
+    if (existing) existing.remove();
+
+    const safeTitle = String(examTitle || examCode).replace(/"/g, '&quot;');
+    const popupHtml = `
+    <div id="qrResultsPopup" class="custom-modal" style="display:flex; z-index: 10000002; position: fixed; inset: 0; background: rgba(15,23,42,0.85); justify-content: center; align-items: center; backdrop-filter: blur(6px); padding: 14px;">
+        <div class="modal-content" style="max-width: 780px; width: 100%; max-height: 90vh; overflow-y: auto; text-align: right; background: #fff; padding: 24px; border-radius: 20px; border-top: 6px solid #10b981;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px;">
+                <div>
+                    <h3 style="margin:0 0 4px 0; color:#1e293b; font-size:19px;">📊 نتائج امتحان QR المستقلة</h3>
+                    <div style="font-size:13px; color:#64748b; font-weight:bold;">${safeTitle} • كود الامتحان: <span style="color:#059669; font-family:monospace;">${examCode}</span></div>
+                </div>
+                <button type="button" onclick="document.getElementById('qrResultsPopup').remove()" style="background:#fee2e2; color:#ef4444; border:none; width:36px; height:36px; border-radius:10px; font-weight:900; cursor:pointer; font-size:18px;">×</button>
+            </div>
+
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:14px; text-align:center;">
+                <div style="background:#ecfdf5; border:1px solid #a7f3d0; padding:10px; border-radius:12px;">
+                    <div id="qrResTotalStudents" style="font-size:22px; font-weight:900; color:#059669;">0</div>
+                    <div style="font-size:12px; color:#64748b; font-weight:bold;">عدد الطلاب</div>
+                </div>
+                <div style="background:#eff6ff; border:1px solid #bfdbfe; padding:10px; border-radius:12px;">
+                    <div id="qrResAvgPct" style="font-size:22px; font-weight:900; color:#2563eb;">0%</div>
+                    <div style="font-size:12px; color:#64748b; font-weight:bold;">متوسط الدرجات</div>
+                </div>
+                <div style="background:#fef3c7; border:1px solid #fde68a; padding:10px; border-radius:12px;">
+                    <div id="qrResTopScore" style="font-size:22px; font-weight:900; color:#d97706;">—</div>
+                    <div style="font-size:12px; color:#64748b; font-weight:bold;">أعلى درجة</div>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                <button type="button" onclick="downloadQRResultsCSV('${examCode}')" style="background:#059669; color:#fff; border:none; padding:9px 14px; border-radius:10px; font-weight:900; font-size:12px; cursor:pointer; font-family:inherit;">💾 تحميل Excel (CSV)</button>
+                <button type="button" onclick="copyQRResultsText('${examCode}')" style="background:#3b82f6; color:#fff; border:none; padding:9px 14px; border-radius:10px; font-weight:900; font-size:12px; cursor:pointer; font-family:inherit;">📋 نسخ النتائج</button>
+            </div>
+
+            <div id="qrResultsTableWrap" style="max-height: 400px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 12px;">
+                <div style="padding:24px; text-align:center; color:#64748b; font-weight:bold;">جاري تحميل النتائج... ⏳</div>
+            </div>
+        </div>
+    </div>`;
+    document.body.insertAdjacentHTML('beforeend', popupHtml);
+
+    const wrap = document.getElementById('qrResultsTableWrap');
+    try {
+        const snap = await db.collection('online_exams').doc(examCode).collection('results').get();
+        const rows = [];
+        snap.forEach(doc => {
+            const d = doc.data() || {};
+            const score = Number(d.score || 0);
+            const total = Number(d.total || 0);
+            const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+            let timeMs = 0;
+            if (d.submittedAt && typeof d.submittedAt.toMillis === 'function') timeMs = d.submittedAt.toMillis();
+            rows.push({
+                id: doc.id,
+                name: d.studentName || 'طالب',
+                code: d.studentIdentifier || doc.id,
+                score,
+                total,
+                pct,
+                mode: d.accessMode || 'code',
+                timeMs
+            });
+        });
+        rows.sort((a, b) => b.pct - a.pct || b.timeMs - a.timeMs);
+        window._activeQRResultsRows = rows;
+
+        const elCount = document.getElementById('qrResTotalStudents');
+        const elAvg = document.getElementById('qrResAvgPct');
+        const elTop = document.getElementById('qrResTopScore');
+        if (elCount) elCount.innerText = rows.length;
+        if (rows.length > 0) {
+            const avg = Math.round(rows.reduce((s, r) => s + r.pct, 0) / rows.length);
+            if (elAvg) elAvg.innerText = `${avg}%`;
+            if (elTop) elTop.innerText = `${rows[0].score} / ${rows[0].total}`;
+        }
+
+        if (rows.length === 0) {
+            wrap.innerHTML = `<div style="padding:26px; text-align:center; color:#64748b; font-weight:bold;">لا توجد نتائج مسلّمة لهذا الامتحان بعد.</div>`;
+            return;
+        }
+
+        wrap.innerHTML = `<table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead style="position:sticky; top:0; background:#f1f5f9; z-index:1;">
+                <tr>
+                    <th style="padding:10px; text-align:right; color:#334155;">#</th>
+                    <th style="padding:10px; text-align:right; color:#334155;">اسم الطالب</th>
+                    <th style="padding:10px; text-align:center; color:#334155;">كود الطالب</th>
+                    <th style="padding:10px; text-align:center; color:#334155;">الدرجة</th>
+                    <th style="padding:10px; text-align:center; color:#334155;">النسبة</th>
+                    <th style="padding:10px; text-align:center; color:#334155;">وقت التسليم</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${rows.map((r, i) => `
+                    <tr style="border-top:1px solid #e2e8f0; background:${i % 2 === 0 ? '#fff' : '#f8fafc'};">
+                        <td style="padding:9px 10px; font-weight:bold; color:#64748b;">${i + 1}</td>
+                        <td style="padding:9px 10px; font-weight:900; color:#1e293b;">${r.name}</td>
+                        <td style="padding:9px 10px; text-align:center; font-family:monospace; font-weight:800; color:#6d28d9; direction:ltr;">${r.code}</td>
+                        <td style="padding:9px 10px; text-align:center; font-weight:900; color:#059669; direction:ltr;">${r.score} / ${r.total}</td>
+                        <td style="padding:9px 10px; text-align:center;">
+                            <span style="background:${r.pct >= 85 ? '#d1fae5' : r.pct >= 50 ? '#dbeafe' : '#fee2e2'}; color:${r.pct >= 85 ? '#047857' : r.pct >= 50 ? '#1d4ed8' : '#b91c1c'}; padding:3px 8px; border-radius:6px; font-weight:900; font-size:12px;">${r.pct}%</span>
+                        </td>
+                        <td style="padding:9px 10px; text-align:center; font-size:11.5px; color:#64748b;">
+                            ${r.timeMs ? new Date(r.timeMs).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : '—'}
+                        </td>
+                    </tr>`).join('')}
+            </tbody>
+        </table>`;
+    } catch (e) {
+        wrap.innerHTML = `<div style="padding:20px; text-align:center; color:#ef4444; font-weight:bold;">خطأ في جلب النتائج: ${e.message}</div>`;
+    }
+}
+
+function copyQRResultsText(examCode) {
+    const rows = window._activeQRResultsRows || [];
+    if (!rows.length) return showToast('لا توجد نتائج لنسخها', 'error');
+    const txt = rows.map((r, i) => `${i + 1}. ${r.name} | كود: ${r.code} | الدرجة: ${r.score}/${r.total} (${r.pct}%)`).join('\n');
+    navigator.clipboard.writeText(txt).then(() => showToast('تم نسخ النتائج بنجاح 📋', 'success'));
+}
+
+function downloadQRResultsCSV(examCode) {
+    const rows = window._activeQRResultsRows || [];
+    if (!rows.length) return showToast('لا توجد نتائج لتحميلها', 'error');
+    const header = 'الترتيب,اسم الطالب,كود الطالب,الدرجة,الدرجة الكلية,النسبة المئوية,وقت التسليم';
+    const body = rows.map((r, i) => {
+        const dt = r.timeMs ? new Date(r.timeMs).toLocaleString('ar-EG') : '';
+        return `${i + 1},"${String(r.name).replace(/"/g, '""')}","${r.code}",${r.score},${r.total},${r.pct}%,"${dt}"`;
+    });
+    const csv = '\uFEFF' + [header, ...body].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Results_${examCode}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('تم تحميل ملف Excel (CSV) بنجاح 💾', 'success');
+}
+
 function downloadQuickQR(examCode) {
     const wrap = document.getElementById('quickQrCanvasWrap');
     if (!wrap) return;
@@ -6009,7 +6155,8 @@ function renderExamsListUI(exams, safeTime = Date.now()) {
 
         let qrBtnHtml = (mode === 'qr' || mode === 'both')
             ? `<button onclick="openExamQRPopup('${data.id}', '${safeTitleAttr}')" title="عرض وتحميل QR Code" style="background: #0f172a; color: #fff; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; transition: 0.2s;"><i class='bx bx-qr'></i> عرض QR</button>
-               <button onclick="openExamStudentCodesPopup('${data.id}', '${safeTitleAttr}')" title="توليد وإدارة أكواد الطلاب الفريدة" style="background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; transition: 0.2s;"><i class='bx bx-key'></i> أكواد الطلاب</button>`
+               <button onclick="openExamStudentCodesPopup('${data.id}', '${safeTitleAttr}')" title="توليد وإدارة أكواد الطلاب الفريدة" style="background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; transition: 0.2s;"><i class='bx bx-key'></i> أكواد الطلاب</button>
+               <button onclick="openExamResultsPopup('${data.id}', '${safeTitleAttr}')" title="عرض نتائج امتحانات QR وتحميلها Excel" style="background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; transition: 0.2s;"><i class='bx bx-bar-chart-alt-2'></i> النتائج</button>`
             : '';
 
         html += `
