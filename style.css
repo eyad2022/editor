@@ -101,7 +101,6 @@ body {
     height: 75px;
     background: rgba(255, 255, 255, 0.85);
     /* blur removed for speed */
-    -webkit-/* blur removed for speed */
     border-bottom: 1px solid var(--ui-border);
     display: flex;
     justify-content: space-between;
@@ -187,7 +186,6 @@ body.dark-mode .top-navbar {
     /* لكي لا يتجاوز حجم الشاشة */
     background: rgba(255, 255, 255, 0.65);
     /* blur removed for speed */
-    -webkit-/* blur removed for speed */
     border: 1px solid rgba(255, 255, 255, 0.8);
     border-radius: 30px;
     padding: 15px 12px;
@@ -311,7 +309,6 @@ body.dark-mode .dock-item {
     overflow-y: auto;
     background: rgba(255, 255, 255, 0.95);
     /* blur removed for speed */
-    -webkit-/* blur removed for speed */
     border: 1px solid var(--ui-border);
     border-radius: 20px;
     padding: 0;
@@ -1992,7 +1989,6 @@ body.dark-mode .f-history-item.active {
         flex-direction: column !important;
         background: rgba(255, 255, 255, 0.65) !important;
         /* blur removed for speed */!important;
-        -webkit-/* blur removed for speed */!important;
         border: 1px solid rgba(255, 255, 255, 0.8) !important;
         border-radius: 30px !important;
         padding: 15px 12px !important;
@@ -2282,7 +2278,6 @@ body.dark-mode .f-history-item.active {
     max-height: 90vh;
     background: rgba(10, 10, 25, 0.85) !important;
     /* blur removed for speed */
-    -webkit-/* blur removed for speed */
     border-radius: 45px;
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-top: 2px solid rgba(255, 255, 255, 0.35);
@@ -2737,7 +2732,6 @@ body.dark-mode .f-history-item.active {
     inset: 0;
     background: rgba(10, 15, 30, 0.85) !important;
     /* blur removed for speed */
-    -webkit-/* blur removed for speed */
     z-index: 9999999;
     align-items: center;
     /* توسيط عمودي */
@@ -3040,7 +3034,6 @@ body.dark-mode .f-history-item.active {
 .futuristic-control-bar {
     background: rgba(255, 255, 255, 0.65);
     /* blur removed for speed */
-    -webkit-/* blur removed for speed */
     border: 1px solid rgba(255, 255, 255, 0.9);
     border-radius: 20px;
     padding: 15px 25px;
@@ -3168,7 +3161,6 @@ body.dark-mode .f-action-btn {
     right: 0;
     background: rgba(255, 255, 255, 0.95);
     /* blur removed for speed */
-    -webkit-/* blur removed for speed */
     border: 1px solid #e2e8f0;
     border-radius: 16px;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
@@ -3348,7 +3340,6 @@ body.dark-mode .f-profile-btn {
     /* 💡 إصلاح الألوان: خلفية بيضاء نقية ومشرقة مع تأثير زجاجي */
     background: rgba(255, 255, 255, 0.98) !important;
     /* blur removed for speed */
-    -webkit-/* blur removed for speed */
     border: 1px solid rgba(0, 0, 0, 0.08) !important;
 
     /* 💡 إصلاح القص: تحديد أقصى طول وتفعيل التمرير الداخلي */
@@ -3718,7 +3709,6 @@ body.dark-mode .f-delete-btn {
     /* زجاج نقي ومشرق مع توهج ملون */
     background: rgba(255, 255, 255, 0.85) !important;
     /* blur removed for speed */
-    -webkit-/* blur removed for speed */
     border: 1px solid rgba(168, 85, 247, 0.4) !important;
     /* حافة بنفسجية زاهية */
     border-radius: 28px !important;
@@ -3983,7 +3973,6 @@ body.dark-mode .f-ai-footer {
 .f-vip-modal {
     background: rgba(255, 255, 255, 0.9) !important;
     /* blur removed for speed */
-    -webkit-/* blur removed for speed */
     border: 1px solid rgba(251, 191, 36, 0.6) !important;
     /* حواف ذهبية زاهية */
     border-radius: 28px !important;
@@ -5001,4 +4990,91 @@ body.dark-mode .futuristic-control-bar {
     .mh-topbar-end .nav-btn span { display: none; }
     .mh-topbar-end .nav-btn { padding: 0 10px !important; }
   }
+
+  /* ===== v12 FIX: Floating Settings Panels (never hidden behind sidebar or clipping topbar) ===== */
+  .settings-panel.floating-panel {
+    position: fixed !important;
+    top: 84px !important;
+    bottom: 18px !important;
+    right: calc(var(--mh-sb-w, 264px) + 28px) !important;
+    left: auto !important;
+    transform: none !important;
+    width: min(410px, calc(100vw - var(--mh-sb-w, 264px) - 52px)) !important;
+    max-height: calc(100dvh - 102px) !important;
+    background: var(--mh-surface) !important;
+    border: 1px solid var(--mh-line-strong) !important;
+    border-radius: 18px !important;
+    padding: 0 !important;
+    box-shadow: 0 22px 54px rgba(2, 6, 23, 0.22) !important;
+    z-index: 1200 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    animation: none !important;
+  }
+  body.mh-sb-collapsed .settings-panel.floating-panel,
+  .mh-studio-shell.sidebar-collapsed ~ .settings-panel.floating-panel,
+  .mh-studio-shell.sidebar-collapsed .settings-panel.floating-panel {
+    right: 20px !important;
+    width: min(420px, calc(100vw - 40px)) !important;
+  }
+  .settings-panel.floating-panel .panel-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 5 !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 15px 18px !important;
+    background: var(--mh-surface) !important;
+    border-bottom: 1px solid var(--mh-line) !important;
+    border-radius: 18px 18px 0 0 !important;
+  }
+  .settings-panel.floating-panel .panel-header h3 {
+    margin: 0 !important;
+    font-size: 15px !important;
+    font-weight: 900 !important;
+    color: var(--mh-ink) !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+  .settings-panel.floating-panel .close-panel-btn {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 10px !important;
+    background: #fef2f2 !important;
+    color: #dc2626 !important;
+    border: 1px solid #fecaca !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    flex-shrink: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: background 0.15s ease, color 0.15s ease !important;
+  }
+  .settings-panel.floating-panel .close-panel-btn:hover {
+    background: #e11d48 !important;
+    color: #fff !important;
+    border-color: #e11d48 !important;
+    transform: none !important;
+  }
+  .settings-panel.floating-panel .panel-body {
+    padding: 16px 18px 20px !important;
+    background: var(--mh-surface) !important;
+  }
+  @media (max-width: 1024px) {
+    .settings-panel.floating-panel {
+      top: 50% !important;
+      bottom: auto !important;
+      left: 50% !important;
+      right: auto !important;
+      transform: translate(-50%, -50%) !important;
+      width: min(420px, calc(100vw - 24px)) !important;
+      max-height: calc(100dvh - 48px) !important;
+      z-index: 999999 !important;
+    }
+  }
+
 }

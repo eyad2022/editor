@@ -25,7 +25,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&amp;family=Tajawal:wght@400;700;900&amp;family=Almarai:wght@400;700;800&amp;family=Readex+Pro:wght@400;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet"/>
 <link href="icon.png" rel="icon" type="image/png"/>
-<link href="style.css?v=11" rel="stylesheet"/>
+<link href="style.css?v=12" rel="stylesheet"/>
 <link href="./manifest.json" rel="manifest"/>
 <meta content="#6366f1" name="theme-color"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/polyfill/3.104.0/polyfill.min.js"></script>
@@ -1778,19 +1778,28 @@
 </div>
 </div>
 <div id="printArea"></div>
-<script src="script.js?v=11"></script>
+<script src="script.js?v=12"></script>
 <script src="main.js"></script>
 <!-- سكريبت القوائم العائمة والمراقب الذكي (Observer) -->
 <script>
     function toggleFloatingPanel(panelId) {
       const panel = document.getElementById(panelId);
+      if (!panel) return;
       document.querySelectorAll(".floating-panel").forEach((p) => {
         if (p.id !== panelId) p.style.display = "none";
       });
-      panel.style.display =
-        panel.style.display === "none" || panel.style.display === ""
-          ? "block"
-          : "none";
+      const willOpen = panel.style.display === "none" || panel.style.display === "";
+      panel.style.display = willOpen ? "block" : "none";
+      if (willOpen) {
+        const shell = document.querySelector(".mh-studio-shell");
+        document.body.classList.toggle("mh-sb-collapsed", !!(shell && shell.classList.contains("sidebar-collapsed")));
+        if (window.innerWidth <= 1024) {
+          const sb = document.querySelector(".mh-sidebar");
+          const bd = document.getElementById("mhSidebarBackdrop");
+          if (sb) sb.classList.remove("open");
+          if (bd) bd.classList.remove("open");
+        }
+      }
     }
     function closeFloatingPanel(panelId) {
       document.getElementById(panelId).style.display = "none";
