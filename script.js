@@ -3249,82 +3249,161 @@ function insertCustomTable() {
    ======================================================== */
 window.runSmartOnboardingTour = function (isForced) {
     const forced = (isForced === true);
-    const TOUR_KEY = 'mh_pro_tour_done_v8';
+    const TOUR_KEY = 'mh_pro_tour_done_v9';
     if (!forced && localStorage.getItem(TOUR_KEY) === 'yes') return;
     localStorage.setItem(TOUR_KEY, 'yes');
 
+    // Clean any previous running tour
     if (typeof window.forceCloseTour === 'function') {
         try { window.forceCloseTour(); } catch (e) {}
     }
 
-    if (!document.getElementById('aeTourStylesV8')) {
+    if (!document.getElementById('emTourStylesV9')) {
         const style = document.createElement('style');
-        style.id = 'aeTourStylesV8';
+        style.id = 'emTourStylesV9';
         style.innerHTML = `
-            .ae-t-bg { position: fixed; inset: 0; background: rgba(3,6,18,0.58); backdrop-filter: blur(2px); z-index: 999990; pointer-events: none; }
-            .ae-t-ring {
-                position: fixed; border: 2.5px solid #22d3ee; border-radius: 15px;
-                box-shadow: 0 0 0 5px rgba(99,102,241,0.32), 0 0 28px rgba(34,211,238,0.52);
-                pointer-events: none; z-index: 999995; transition: all 0.24s cubic-bezier(.22,1,.36,1);
+            .em-t-bg {
+                position: fixed; inset: 0;
+                background: rgba(4, 16, 13, 0.62);
+                backdrop-filter: blur(2px);
+                -webkit-backdrop-filter: blur(2px);
+                z-index: 999990;
+                pointer-events: auto;
             }
-            .ae-t-card {
-                position: fixed; width: min(350px, 92vw);
-                background: linear-gradient(165deg, #0b1024 0%, #111834 100%);
-                color: #f8fafc; border: 1px solid rgba(56,189,248,0.42);
-                border-radius: 20px; padding: 18px 20px 16px;
-                box-shadow: 0 24px 60px rgba(2,6,23,0.72);
-                z-index: 999999; direction: rtl; font-family: 'Readex Pro','Cairo',sans-serif;
+            .em-t-ring {
+                position: fixed;
+                border: 2.5px solid #fbbf24;
+                border-radius: 15px;
+                box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.34), 0 0 28px rgba(251, 191, 36, 0.48);
+                pointer-events: none;
+                z-index: 999995;
+                transition: top 0.25s cubic-bezier(.22,1,.36,1), left 0.25s cubic-bezier(.22,1,.36,1), width 0.25s cubic-bezier(.22,1,.36,1), height 0.25s cubic-bezier(.22,1,.36,1), opacity 0.2s ease;
             }
-            .ae-t-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-            .ae-t-badge {
-                font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
-                background: rgba(34,211,238,0.16); color: #67e8f9; border: 1px solid rgba(34,211,238,0.32);
+            .em-t-card {
+                position: fixed;
+                width: min(370px, 92vw);
+                background: linear-gradient(165deg, #05201b 0%, #0b332c 100%);
+                color: #ecfdf5;
+                border: 1px solid rgba(251, 191, 36, 0.48);
+                border-radius: 20px;
+                padding: 18px 20px 16px;
+                box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68);
+                z-index: 999999;
+                direction: rtl;
+                font-family: 'Readex Pro', 'Cairo', sans-serif;
             }
-            .ae-t-x {
-                width: 28px; height: 28px; border-radius: 9px; border: 1px solid rgba(148,163,184,0.22);
-                background: rgba(255,255,255,0.06); color: #cbd5e1; cursor: pointer; font-size: 16px;
+            .em-t-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+            .em-t-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+            .em-t-sec {
+                font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+                background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.36);
             }
-            .ae-t-card h4 { margin: 0 0 7px; font-size: 16px; font-weight: 900; color: #fff; }
-            .ae-t-card p { margin: 0 0 14px; font-size: 13px; line-height: 1.65; color: #cbd5e1; }
-            .ae-t-prog { height: 4px; background: rgba(148,163,184,0.18); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
-            .ae-t-bar { height: 100%; background: linear-gradient(90deg, #6366f1, #22d3ee); border-radius: 999px; transition: width 0.25s ease; }
-            .ae-t-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-            .ae-t-btn {
+            .em-t-badge {
+                font-size: 10.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+                background: rgba(245, 158, 11, 0.18); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.35);
+            }
+            .em-t-x {
+                width: 28px; height: 28px; border-radius: 9px;
+                border: 1px solid rgba(255, 255, 255, 0.18);
+                background: rgba(255, 255, 255, 0.06);
+                color: #ecfdf5; cursor: pointer; font-size: 17px; line-height: 1;
+            }
+            .em-t-x:hover { background: rgba(244, 63, 94, 0.28); }
+            .em-t-card h4 { margin: 0 0 7px; font-size: 16px; font-weight: 900; color: #fff; }
+            .em-t-card p { margin: 0 0 14px; font-size: 13px; line-height: 1.7; color: #d1fae5; }
+            .em-t-card p b { color: #fde68a; }
+            .em-t-prog { height: 4px; background: rgba(255, 255, 255, 0.14); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+            .em-t-bar { height: 100%; background: linear-gradient(90deg, #10b981, #fbbf24); border-radius: 999px; transition: width 0.25s ease; }
+            .em-t-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+            .em-t-btn {
                 border: none; border-radius: 10px; padding: 8px 14px; font-size: 12.5px;
-                font-weight: 800; font-family: inherit; cursor: pointer;
+                font-weight: 800; font-family: inherit; cursor: pointer; transition: transform 0.15s ease;
             }
-            .ae-t-skip { background: transparent; color: #94a3b8; }
-            .ae-t-prev { background: rgba(255,255,255,0.08); color: #e2e8f0; }
-            .ae-t-next { background: linear-gradient(135deg, #4f46e5, #06b6d4); color: #fff; }
+            .em-t-btn:hover { transform: translateY(-1px); }
+            .em-t-skip { background: transparent; color: #9ca3af; padding-inline: 6px; }
+            .em-t-prev { background: rgba(255, 255, 255, 0.10); color: #ecfdf5; }
+            .em-t-next { background: linear-gradient(135deg, #059669, #14b8a6); color: #fff; box-shadow: 0 6px 18px rgba(5, 150, 105, 0.36); }
         `;
         document.head.appendChild(style);
     }
 
-    const bg = document.createElement('div'); bg.className = 'ae-t-bg';
-    const ring = document.createElement('div'); ring.className = 'ae-t-ring';
-    const card = document.createElement('div'); card.className = 'ae-t-card';
+    const bg = document.createElement('div'); bg.className = 'em-t-bg';
+    const ring = document.createElement('div'); ring.className = 'em-t-ring';
+    const card = document.createElement('div'); card.className = 'em-t-card';
     document.body.append(bg, ring, card);
 
-    const steps = [
-        { selector: '.ae-hero', title: 'أهلاً بك في M&H AETHER OS 🚀', text: 'لوحة التحكم المستقبلية! <b>الموقع يعمل بدون إنترنت (Offline)</b> بعد فتحه أول مرة.', sidebar: false },
-        { selector: '#mhDesktopSidebarToggle, .mh-mobile-menu-btn', title: 'القائمة الجانبية الذكية 🧭', text: 'اقفلها وافتحها في أي وقت لتكبير مساحة العمل بالكامل.', sidebar: false },
-        { selector: '#btnTabQuestions', title: 'بنك الأسئلة الشامل 📝', text: 'إنشاء الامتحانات وتنسيقها وتصديرها بسهولة.', sidebar: true },
-        { selector: '#btnTabClassrooms', title: 'فصولي وطلابي 👨‍🏫', text: 'إدارة الفصول والدرجات والاختبارات الأونلاين.', sidebar: true },
-        { selector: '.mh-sidebar .settings-dock', title: 'أدوات التصميم والإخراج 🎨', text: 'التنسيق العام والترويسة والبابل شيت والنماذج كلها هنا.', sidebar: true },
-        { selector: '.mh-sidebar-footer', title: 'حسابك السحابي 🔐', text: 'افتح قائمة حسابي بسهولة من أسفل القائمة الجانبية (متوافقة 100% مع الموبايل).', sidebar: true },
-        { selector: '.btn-ai', title: 'المساعد الذكي ✨', text: 'حلل الملفات وولّد ونسّق الأسئلة بالذكاء الاصطناعي.', sidebar: false },
-        { selector: '#questionsInput', title: 'محرر الأسئلة ⚡', text: 'اكتب أسئلتك وحط [✓] بجوار الإجابة الصحيحة.', sidebar: false },
-        { selector: '#questionActionButtons', title: 'منصة التصدير 🖨️', text: 'اطبع نسخة الطالب ونموذج الإجابة والنماذج المتعددة أو احفظ JSON.', sidebar: false }
+    const ALL_STEPS = [
+        // 1. نظرة عامة والشريط العلوي
+        { sec: 'البداية', selector: '.ae-hero', title: 'مرحباً بك في M&H EMERALD 🚀', text: 'دي جولة كاملة بتشرح لك كل جزء في المنصة خطوة بخطوة. <b>مهم: الموقع يعمل بالكامل بدون إنترنت (Offline)</b> بعد فتحه لأول مرة!', sidebar: false, tab: 'questions' },
+        { sec: 'البداية', selector: '#mhDesktopSidebarToggle, .mh-mobile-menu-btn', title: 'فتح وقفل القائمة الجانبية 🧭', text: 'من هنا تقدر تقفل القائمة الجانبية لتكبير مساحة الشغل على الكمبيوتر، أو تفتحها بسهولة على الموبايل.', sidebar: false },
+        { sec: 'البداية', selector: '.theme-toggle', title: 'الوضع الفاتح والداكن 🌙', text: 'بدّل بين وضع الزمرد الفاتح والوضع الليلي المريح للعين في أي وقت بضغطة واحدة.', sidebar: false },
+        { sec: 'الحساب', selector: '.btn-ai', title: 'المساعد الذكي (AI) ✨', text: 'يقرأ ملفات PDF والصور، ويولّد لك أسئلة جاهزة، وينسّقها ويدرجها جوه الامتحان مباشرة.', sidebar: false },
+        { sec: 'الحساب', selector: '.btn-vip', title: 'تفعيل اشتراك VIP 👑', text: 'لإدخال كود التفعيل وفتح التصدير بلا حدود والنماذج المتعددة والبابل شيت الاحترافي.', sidebar: false },
+        { sec: 'الحساب', selector: '.mh-sidebar-footer', title: 'حسابك السحابي والأجهزة 🔐', text: 'سجّل دخولك لحفظ مستنداتك على السحابة، ومشاهدة سجل ملفاتك، وإدارة أجهزتك النشطة وتغيير كلمة السر.', sidebar: true, tab: 'questions' },
+
+        // 2. القائمة الجانبية والأقسام
+        { sec: 'الأقسام', selector: '#btnTabQuestions', title: '1. بنك الأسئلة الشامل 📝', text: 'المكان الرئيسي لكتابة الأسئلة، تنسيقها، عمل البابل شيت، وتصدير الامتحانات.', sidebar: true, tab: 'questions' },
+        { sec: 'الأقسام', selector: '#btnTabClassrooms', title: '2. فصولي وطلابي (LMS) 👨‍🏫', text: 'إدارة الفصول السحابية، رفع الملازم، نشر الامتحانات الأونلاين، ومتابعة الدرجات والأكواد.', sidebar: true, tab: 'questions' },
+        { sec: 'الأقسام', selector: '#btnTabText', title: '3. محرر المستندات الحر 📄', text: 'محرر يشبه Word لكتابة المذكرات والملخصات والجداول ومعادلات الرياضيات وتصديرها PDF.', sidebar: true, tab: 'questions' },
+
+        // 3. أدوات التحكم الذكية داخل بنك الأسئلة
+        { sec: 'بنك الأسئلة', selector: '.f-undo-redo-group', title: 'التراجع والإعادة ↩️', text: 'لو حذفت أو عدّلت أي نص بالغلط، ارجع للخطوة السابقة أو اللي بعدها فوراً.', sidebar: false, tab: 'questions' },
+        { sec: 'بنك الأسئلة', selector: '.sys-btn', title: 'أنظمة التنسيق واللغة ⚙️', text: 'اختر بين: <b>النظام العربي</b>، أو <b>نظام اللغات (LTR)</b> للإنجليزي والفرنساوي، أو <b>النظام العلمي</b> للفيزياء والكيمياء والرياضيات.', sidebar: false, tab: 'questions' },
+        { sec: 'بنك الأسئلة', selector: '.tools-btn', title: 'العمليات الذكية 🪄', text: 'فيها: <b>تحليل البنك</b> بالرسوم البيانية، <b>الخلط العشوائي</b> لمنع الغش، <b>التنسيق الذكي</b> لترقيم الأسئلة، والحفظ السحابي.', sidebar: false, tab: 'questions' },
+        { sec: 'بنك الأسئلة', selector: '.insert-btn', title: 'أدوات الإدراج والقوالب ➕', text: 'أدرج قوالب جاهزة لأسئلة <b>الاختياري / صح وخطأ / المقالي</b>، أو استخرج نص من صورة (OCR)، أو أضف صور توضيحية.', sidebar: false, tab: 'questions' },
+        { sec: 'بنك الأسئلة', selector: '.grid-layout > .form-group:nth-child(1) .editor-toolbar', title: 'شريط تنسيق الأسئلة 🛠️', text: 'تحكم كامل في الخط، الحجم، اللون، المحاذاة، التغميق، والرموز العلمية مباشرة فوق المحرر.', sidebar: false, tab: 'questions' },
+        { sec: 'بنك الأسئلة', selector: '.btn-voice', title: 'الإملاء الصوتي 🎙️', text: 'اضغط وتكلم بصوتك والنظام هيكتب الأسئلة نيابةً عنك تلقائياً بسرعة ودقة.', sidebar: false, tab: 'questions' },
+        { sec: 'بنك الأسئلة', selector: '#questionsInput', title: 'مربع كتابة الأسئلة 📝', text: 'اكتب أسئلتك والخيارات تحت بعض، وحط علامة <b>[✓]</b> جنب الإجابة الصحيحة عشان المنصة تتعرف عليها تلقائياً.', sidebar: false, tab: 'questions' },
+        { sec: 'بنك الأسئلة', selector: '#answersInput', title: 'مفتاح الإجابات 🔑', text: 'بيتولد تلقائياً عند ضغط (التنسيق الذكي) أو تقدر تعدّله وتكتبه يدوياً، وبيُستخدم في نموذج المعلم والتصحيح.', sidebar: false, tab: 'questions' },
+
+        // 4. أدوات التصميم والإخراج داخل القائمة الجانبية
+        { sec: 'التصميم', selector: '.dock-item[onclick*="generalSettingsPanel"]', title: 'التنسيق العام للورقة 🎨', text: 'غيّر نوع الخط، ألوان النصوص، الإطار الخارجي، لون خلفية الصفحة، والعلامة المائية لحماية شغلك.', sidebar: true, tab: 'questions' },
+        { sec: 'التصميم', selector: '.dock-item[onclick*="examSettingsPanel"]', title: 'هندسة الترويسة العلوية 🏛️', text: 'ضبّط ديباجة الامتحان (الإدارة، المادة، الزمن، وبيانات الطالب) أعلى كل ورقة.', sidebar: true, tab: 'questions' },
+        { sec: 'التصميم', selector: '.dock-item[onclick*="questionSettingsPanel"]', title: 'بنيوية وعرض الأسئلة 📋', text: 'اختر تخطيط الأعمدة، شكل عرض الاختيارات (أفقي/عمودي/شبكة)، وتلوين الإجابة الصحيحة.', sidebar: true, tab: 'questions' },
+        { sec: 'التصميم', selector: '.dock-item[onclick*="compactBubblePanel"]', title: 'البابل شيت المضغوط 🗂️', text: 'ادمج نموذج بابل شيت مضغوط أعلى ورقة الأسئلة نفسها عشان توفّر الورق والتصوير.', sidebar: true, tab: 'questions' },
+        { sec: 'التصميم', selector: '.dock-item[onclick*="multiModelSettingsPanel"]', title: 'إعداد النماذج المتعددة 🔀', text: 'تحكم في أسماء النماذج (أ/ب/ج أو A/B/C أو 1/2/3) ومكان طباعة رمز النموذج.', sidebar: true, tab: 'questions' },
+        { sec: 'التصميم', selector: '.dock-item[onclick*="bubbleSettingsPanel"]', title: 'تنسيق البابل شيت المستقل ⭕', text: 'تحكم في شكل الدوائر، حجمها، ألوانها، وعدد الأعمدة في ورقة البابل شيت الكاملة.', sidebar: true, tab: 'questions' },
+        { sec: 'التصميم', selector: '.dock-item[onclick*="bubbleHeaderSettingsPanel"]', title: 'ترويسة البابل شيت والـ QR 🧾', text: 'خصّص خانات اسم الطالب ورقم الجلوس والملاحظات والباركود أعلى ورقة الإجابة.', sidebar: true, tab: 'questions' },
+        { sec: 'التصميم', selector: '.btn-dock-danger', title: 'مسودة جديدة (مسح الكل) 🗑️', text: 'يمسح المحتوى الحالي بعد رسالة تأكيد عشان تبدأ امتحان جديد من الصفر.', sidebar: true, tab: 'questions' },
+
+        // 5. التصدير والطباعة
+        { sec: 'التصدير', selector: '#questionActionButtons', title: 'منصة التصدير والطباعة 🖨️', text: 'هنا تطبع: <b>نسخة الطالب</b>، <b>نموذج الإجابة</b>، <b>المستند كاملاً</b>، <b>نماذج متعددة مخلوطة</b>، أو <b>حفظ واستيراد JSON</b>.', sidebar: false, tab: 'questions' },
+
+        // 6. الفصول والطلاب (LMS)
+        { sec: 'الفصول', selector: 'button[onclick="openPublishOnlineModal()"]', title: 'نشر امتحان أونلاين 🌐', text: 'ارفع الامتحان لطلابك بزمن محدد ورابط/QR، ومعاه خيار <b>الواجب المخفي</b> بكود دخول سري.', sidebar: false, tab: 'classrooms' },
+        { sec: 'الفصول', selector: 'button[onclick="createNewClassroom()"]', title: 'إنشاء وإدارة الفصول 🏫', text: 'أنشئ فصولك، ارفع الملازم والروابط، ولّد أكواد VIP للطلاب، وتابع كشوف الدرجات بسهولة.', sidebar: false, tab: 'classrooms' },
+
+        // 7. محرر المستندات الحر
+        { sec: 'المستندات', selector: '#textTab .editor-toolbar', title: 'محرر المذكرات والمستندات 📄', text: 'اكتب ملازمك بحرية، وأدرج <b>جداول منسقة</b> و<b>معادلات LaTeX</b> وصور بسهولة.', sidebar: false, tab: 'text' },
+        { sec: 'المستندات', selector: '#textActionButtons', title: 'طباعة المستند PDF 🖨️', text: 'حوّل مذكرتك أو ملخصك لملف PDF جاهز للطباعة والنشر فوراً.', sidebar: false, tab: 'text' }
     ];
+
+    // Keep only steps whose selector actually exists in the DOM
+    const steps = ALL_STEPS.filter(st => {
+        return st.selector.split(',').some(sel => !!document.querySelector(sel.trim()));
+    });
+
+    if (!steps.length) {
+        bg.remove(); ring.remove(); card.remove();
+        return;
+    }
+
     let idx = 0;
+    let escHandler = null;
 
     window.forceCloseTour = function () {
         bg.remove(); ring.remove(); card.remove();
-        document.getElementById('aeTourStylesV8')?.remove();
+        document.getElementById('emTourStylesV9')?.remove();
         window.removeEventListener('resize', place);
+        if (escHandler) document.removeEventListener('keydown', escHandler);
         if (window.innerWidth <= 1024 && typeof window.mhToggleSidebar === 'function') window.mhToggleSidebar(false);
         localStorage.setItem(TOUR_KEY, 'yes');
     };
+
+    escHandler = function (e) {
+        if (e.key === 'Escape') window.forceCloseTour();
+    };
+    document.addEventListener('keydown', escHandler);
 
     function getTarget(sel) {
         for (const p of sel.split(',').map(s => s.trim())) {
@@ -3338,56 +3417,99 @@ window.runSmartOnboardingTour = function (isForced) {
 
     function place() {
         const el = getTarget(steps[idx].selector);
-        if (!el) return;
+        if (!el) {
+            ring.style.opacity = '0';
+            card.style.top = Math.max(16, (window.innerHeight - (card.offsetHeight || 210)) / 2) + 'px';
+            card.style.left = Math.max(12, (window.innerWidth - (card.offsetWidth || 340)) / 2) + 'px';
+            return;
+        }
         const r = el.getBoundingClientRect();
+        ring.style.opacity = '1';
         ring.style.top = Math.max(4, r.top - 5) + 'px';
         ring.style.left = Math.max(4, r.left - 5) + 'px';
         ring.style.width = Math.max(24, r.width + 10) + 'px';
         ring.style.height = Math.max(24, r.height + 10) + 'px';
-        const cw = card.offsetWidth || 330, ch = card.offsetHeight || 200;
+
+        const cw = card.offsetWidth || 340;
+        const ch = card.offsetHeight || 210;
         let top = r.bottom + 14;
-        if (top + ch > window.innerHeight - 12) top = Math.max(12, r.top - ch - 14);
-        if (top + ch > window.innerHeight - 12) top = Math.max(12, (window.innerHeight - ch) / 2);
-        const left = Math.max(12, Math.min(window.innerWidth - cw - 12, r.left + r.width / 2 - cw / 2));
-        card.style.top = top + 'px'; card.style.left = left + 'px';
+        if (top + ch > window.innerHeight - 12) top = r.top - ch - 14;
+        if (top < 12 || top + ch > window.innerHeight - 12) {
+            top = Math.max(12, (window.innerHeight - ch) / 2);
+        }
+        let left = r.left + (r.width / 2) - (cw / 2);
+        left = Math.max(12, Math.min(window.innerWidth - cw - 12, left));
+        card.style.top = top + 'px';
+        card.style.left = left + 'px';
     }
 
     function render() {
-        const st = steps[idx], last = idx === steps.length - 1;
+        const st = steps[idx];
+        const isLast = idx === steps.length - 1;
         const pct = Math.round(((idx + 1) / steps.length) * 100);
+
+        if (st.tab && typeof switchTab === 'function') {
+            const btnId = st.tab === 'questions' ? 'btnTabQuestions' : (st.tab === 'classrooms' ? 'btnTabClassrooms' : 'btnTabText');
+            const btn = document.getElementById(btnId);
+            if (btn && !btn.classList.contains('active')) switchTab(st.tab, btn);
+        }
+
         if (window.innerWidth > 1024) {
             if (st.sidebar && typeof window.mhToggleDesktopSidebar === 'function') window.mhToggleDesktopSidebar(false);
         } else if (typeof window.mhToggleSidebar === 'function') {
             window.mhToggleSidebar(!!st.sidebar);
         }
+
         card.innerHTML = `
-            <div class="ae-t-top">
-                <span class="ae-t-badge">خطوة ${idx + 1} من ${steps.length}</span>
-                <button type="button" class="ae-t-x" id="aeTX">×</button>
+            <div class="em-t-top">
+                <div class="em-t-meta">
+                    <span class="em-t-sec">${st.sec}</span>
+                    <span class="em-t-badge">خطوة ${idx + 1} من ${steps.length}</span>
+                </div>
+                <button type="button" class="em-t-x" id="emTX" aria-label="إغلاق">×</button>
             </div>
             <h4>${st.title}</h4>
             <p>${st.text}</p>
-            <div class="ae-t-prog"><div class="ae-t-bar" style="width:${pct}%"></div></div>
-            <div class="ae-t-foot">
-                <button type="button" class="ae-t-btn ae-t-skip" id="aeTSkip">تخطي</button>
+            <div class="em-t-prog"><div class="em-t-bar" style="width:${pct}%"></div></div>
+            <div class="em-t-foot">
+                <button type="button" class="em-t-btn em-t-skip" id="emTSkip">تخطي</button>
                 <div style="display:flex;gap:8px;">
-                    ${idx > 0 ? '<button type="button" class="ae-t-btn ae-t-prev" id="aeTPrev">السابق</button>' : ''}
-                    <button type="button" class="ae-t-btn ae-t-next" id="aeTNext">${last ? 'إنهاء 🚀' : 'التالي ←'}</button>
+                    ${idx > 0 ? '<button type="button" class="em-t-btn em-t-prev" id="emTPrev">السابق</button>' : ''}
+                    <button type="button" class="em-t-btn em-t-next" id="emTNext">${isLast ? 'إنهاء 🚀' : 'التالي ←'}</button>
                 </div>
-            </div>`;
-        card.querySelector('#aeTX').onclick = window.forceCloseTour;
-        card.querySelector('#aeTSkip').onclick = window.forceCloseTour;
-        const pb = card.querySelector('#aeTPrev'); if (pb) pb.onclick = () => { idx--; render(); };
-        card.querySelector('#aeTNext').onclick = () => { if (last) window.forceCloseTour(); else { idx++; render(); } };
+            </div>
+        `;
+
+        card.querySelector('#emTX').onclick = window.forceCloseTour;
+        card.querySelector('#emTSkip').onclick = window.forceCloseTour;
+        const pb = card.querySelector('#emTPrev');
+        if (pb) pb.onclick = () => { idx = Math.max(0, idx - 1); render(); };
+        card.querySelector('#emTNext').onclick = () => {
+            if (isLast) {
+                if (typeof switchTab === 'function') switchTab('questions', document.getElementById('btnTabQuestions'));
+                window.forceCloseTour();
+                if (typeof showToast === 'function') showToast('انتهت الجولة بنجاح! استمتع بالمنصة 🚀', 'success');
+            } else {
+                idx++;
+                render();
+            }
+        };
+
         setTimeout(() => {
-            getTarget(st.selector)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const target = getTarget(st.selector);
+            if (target && target.scrollIntoView) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+            }
             setTimeout(place, 260);
-        }, 180);
+        }, 200);
     }
 
     window.addEventListener('resize', place);
     render();
 };
+
+// 💡 المراقبة الذكية لضمان عمل الجولة مرة واحدة فقط للمستخدم الجديد
+// runSmartOnboardingTour already attached to window
 
 function initTourSetup() {
     setTimeout(() => {
