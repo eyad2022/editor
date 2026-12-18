@@ -3249,289 +3249,280 @@ function insertCustomTable() {
    ======================================================== */
 window.runSmartOnboardingTour = function (isForced) {
     const forced = (isForced === true);
-
-    // تغيير اسم المفتاح لضمان ظهور الجولة المحدثة للمستخدمين القدامى
-    if (!forced && localStorage.getItem('mh_pro_tour_done_v3') === 'yes') {
+    const TOUR_KEY = 'mh_pro_tour_done_v4';
+    if (!forced && localStorage.getItem(TOUR_KEY) === 'yes') {
         return;
     }
+    localStorage.setItem(TOUR_KEY, 'yes');
 
-    localStorage.setItem('mh_pro_tour_done_v3', 'yes');
+    // Clean any previous tour instance
+    if (typeof window.forceCloseTour === 'function') {
+        try { window.forceCloseTour(); } catch (e) {}
+    }
 
-    if (!document.getElementById('tourDynamicStyles')) {
+    if (!document.getElementById('tourDynamicStylesV4')) {
         const style = document.createElement('style');
-        style.id = 'tourDynamicStyles';
+        style.id = 'tourDynamicStylesV4';
         style.innerHTML = `
-            .tour-pulse-ring {
+            .mh-tour-backdrop {
                 position: fixed;
-                border: 3px solid #10b981;
-                border-radius: 12px;
+                inset: 0;
+                background: rgba(6, 9, 19, 0.56);
+                backdrop-filter: blur(2px);
+                -webkit-backdrop-filter: blur(2px);
+                z-index: 999990;
                 pointer-events: none;
-                z-index: 9999995;
-                animation: tourPulse 1.5s infinite;
             }
-            @keyframes tourPulse {
-                0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-                70% { box-shadow: 0 0 0 15px rgba(16, 185, 129, 0); }
-                100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-            }
-            .tour-tooltip {
+            .mh-tour-ring {
                 position: fixed;
-                background: #ffffff;
-                padding: 20px;
-                border-radius: 16px;
-                box-shadow: 0 25px 50px rgba(0,0,0,0.6);
-                z-index: 9999996;
+                border: 2.5px solid #22d3ee;
+                border-radius: 14px;
+                box-shadow: 0 0 0 5px rgba(99, 102, 241, 0.30), 0 0 28px rgba(34, 211, 238, 0.55);
+                pointer-events: none;
+                z-index: 999995;
+                transition: top 0.24s cubic-bezier(.22,1,.36,1), left 0.24s cubic-bezier(.22,1,.36,1), width 0.24s cubic-bezier(.22,1,.36,1), height 0.24s cubic-bezier(.22,1,.36,1);
+            }
+            .mh-tour-card {
+                position: fixed;
+                width: min(350px, 92vw);
+                background: linear-gradient(165deg, #0f172a 0%, #11182c 100%);
+                color: #f8fafc;
+                border: 1px solid rgba(129, 140, 248, 0.38);
+                border-radius: 20px;
+                padding: 18px 20px 16px;
+                box-shadow: 0 24px 60px rgba(2, 6, 23, 0.65);
+                z-index: 999999;
                 direction: rtl;
-                border-top: 6px solid #10b981;
-                width: 320px;
-                max-width: 90vw;
+                font-family: 'Readex Pro', 'Cairo', sans-serif;
+                transition: top 0.22s ease, left 0.22s ease;
             }
-            .tour-overlay-block {
-                position: fixed;
-                background: rgba(15, 23, 42, 0.85);
-                z-index: 9999990;
+            .mh-tour-top {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 10px;
+                gap: 8px;
+            }
+            .mh-tour-badge {
+                font-size: 11px;
+                font-weight: 800;
+                padding: 3px 10px;
+                border-radius: 999px;
+                background: rgba(34, 211, 238, 0.14);
+                color: #67e8f9;
+                border: 1px solid rgba(34, 211, 238, 0.30);
+            }
+            .mh-tour-close {
+                width: 28px;
+                height: 28px;
+                border-radius: 8px;
+                border: 1px solid rgba(148, 163, 184, 0.2);
+                background: rgba(255, 255, 255, 0.06);
+                color: #cbd5e1;
+                cursor: pointer;
+                font-size: 16px;
+                line-height: 1;
+            }
+            .mh-tour-close:hover { background: rgba(244, 63, 94, 0.25); color: #fff; }
+            .mh-tour-title {
+                margin: 0 0 7px;
+                font-size: 16px;
+                font-weight: 900;
+                color: #fff;
+            }
+            .mh-tour-text {
+                margin: 0 0 14px;
+                font-size: 13px;
+                line-height: 1.65;
+                color: #cbd5e1;
+            }
+            .mh-tour-progress {
+                height: 4px;
+                border-radius: 999px;
+                background: rgba(148, 163, 184, 0.18);
+                overflow: hidden;
+                margin-bottom: 14px;
+            }
+            .mh-tour-bar {
+                height: 100%;
+                background: linear-gradient(90deg, #6366f1, #22d3ee);
+                border-radius: 999px;
+                transition: width 0.25s ease;
+            }
+            .mh-tour-actions {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+            }
+            .mh-tour-btn {
+                border: none;
+                border-radius: 10px;
+                padding: 8px 14px;
+                font-size: 12.5px;
+                font-weight: 800;
+                font-family: inherit;
+                cursor: pointer;
+                transition: transform 0.15s ease, opacity 0.15s ease;
+            }
+            .mh-tour-btn:hover { transform: translateY(-1px); }
+            .mh-tour-btn-skip { background: transparent; color: #94a3b8; padding-inline: 8px; }
+            .mh-tour-btn-prev { background: rgba(255, 255, 255, 0.08); color: #e2e8f0; }
+            .mh-tour-btn-next {
+                background: linear-gradient(135deg, #6366f1, #06b6d4);
+                color: #fff;
+                box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
             }
         `;
         document.head.appendChild(style);
     }
 
-    const oTop = document.createElement('div'); oTop.className = 'tour-overlay-block';
-    const oBottom = document.createElement('div'); oBottom.className = 'tour-overlay-block';
-    const oLeft = document.createElement('div'); oLeft.className = 'tour-overlay-block';
-    const oRight = document.createElement('div'); oRight.className = 'tour-overlay-block';
+    const backdrop = document.createElement('div'); backdrop.className = 'mh-tour-backdrop';
+    const ring = document.createElement('div'); ring.className = 'mh-tour-ring';
+    const card = document.createElement('div'); card.className = 'mh-tour-card';
+    document.body.appendChild(backdrop);
+    document.body.appendChild(ring);
+    document.body.appendChild(card);
 
-    const pulseRing = document.createElement('div'); pulseRing.className = 'tour-pulse-ring';
-    const tooltip = document.createElement('div'); tooltip.className = 'tour-tooltip';
-
-    tooltip.addEventListener('click', (e) => e.stopPropagation());
-    tooltip.addEventListener('mousedown', (e) => e.stopPropagation());
-
-    const tourElements = [oTop, oBottom, oLeft, oRight, pulseRing, tooltip];
-    tourElements.forEach(el => document.body.appendChild(el));
-
-    function preventScroll(e) { e.preventDefault(); }
-    window.addEventListener('wheel', preventScroll, { passive: false });
-    window.addEventListener('touchmove', preventScroll, { passive: false });
-
-    // 💡 المصفوفة الأضخم والأشمل (تضم كل تفصيلة في الموقع)
     const steps = [
-        // --- 1. الإعدادات العامة والشريط العلوي ---
-        { selector: '.nav-center h2', title: 'مرحباً في M&H Pro 🚀', text: 'أهلاً بك في منصتك الاحترافية! <b>💡 معلومة هامة جداً: الموقع يعمل بالكامل بدون إنترنت (Offline) بعد فتحه لأول مرة!</b> سنأخذك في جولة تفصيلية شاملة لكل صغيرة وكبيرة. (اضغط متابعة)', action: 'next' },
-        { selector: '.theme-toggle', title: 'الوضع الليلي/النهاري 🌙', text: 'لراحة عينيك! <b>اضغط فعلياً على الأيقونة</b> لتحويل الموقع للوضع الداكن.', action: 'click' },
-        { selector: '.nav-right', title: 'نظام الحسابات السحابي 🔐', text: 'سجل دخولك من هنا لمزامنة أعمالك في السحابة، وإدارة عدد أجهزتك النشطة، والاطلاع على سجل مستنداتك.', action: 'next' },
-        { selector: '.btn-ai', title: 'المساعد الذكي ✨', text: 'شات الذكاء الاصطناعي! يحلل الملفات (PDF/صور)، يولد الأسئلة، ويقوم بتنسيقها وإدراجها بضغطة زر.', action: 'next' },
-        { selector: '.btn-vip', title: 'ترقية الحساب 👑', text: 'لإدخال كود الـ VIP وفتح خصائص تصدير النماذج المتعددة والبابل شيت بلا حدود.', action: 'next' },
-
-        // --- 2. القسم الأول (بنك الأسئلة) ---
-        { selector: '#btnTabQuestions', title: 'القسم الأول: بنك الأسئلة 📝', text: 'هنا يتم هندسة الامتحانات وبناء بنوك الأسئلة. <b>اضغط على التبويب</b> للبدء.', action: 'click' },
-        { selector: '.f-undo-redo-group', title: 'التراجع والإعادة ↩️', text: 'إذا حذفت شيئاً بالخطأ، هذه الأزرار تعيده لك فوراً في جزء من الثانية.', action: 'next' },
-        
-        { selector: '.sys-btn', title: 'أنظمة التنسيق ⚙️', text: '<b>اضغط هنا</b> لاختيار لغة وتنسيق كتابة الامتحان.', action: 'click' },
-        { selector: '#systemMenu button:nth-child(2)', title: 'نظام اللغات (LTR) 🇬🇧', text: 'يقلب المحرر لليسار ويدعم التنسيق الأجنبي.', action: 'next', forceOpen: 'systemMenu' },
-        { selector: '#systemMenu button:nth-child(3)', title: 'النظام العلمي ⚛️', text: 'يفتح شريط أدوات مخصص للمعادلات والرياضيات.', action: 'next', forceOpen: 'systemMenu' },
-        { selector: '#systemMenu button:nth-child(1)', title: 'النظام العربي 🇸🇦', text: 'الآن <b>اضغط هنا</b> للعودة للنظام العربي المطور.', action: 'click', forceOpen: 'systemMenu' },
-
-        { selector: '.tools-btn', title: 'العمليات الذكية 🪄', text: '<b>اضغط هنا</b> لفتح قائمة الأدوات السحرية للبنك.', action: 'click' },
-        { selector: '#smartToolsMenu button:nth-child(1)', title: 'تحليل البنك 📊', text: 'يعرض رسوماً بيانية توضح عدد أنواع الأسئلة في امتحانك الحالي.', action: 'next', forceOpen: 'smartToolsMenu' },
-        { selector: '#smartToolsMenu button:nth-child(2)', title: 'خلط شامل 🔀', text: 'يخلط الأسئلة والخيارات عشوائياً لإنشاء نماذج مختلفة ومنع الغش.', action: 'next', forceOpen: 'smartToolsMenu' },
-        { selector: '#smartToolsMenu button:nth-child(4)', title: 'الأرشيف السحابي ☁️', text: 'يحفظ الامتحان كاملاً كمسودة في حسابك السحابي للعودة إليه لاحقاً.', action: 'next', forceOpen: 'smartToolsMenu' },
-        { selector: '#smartToolsMenu button:nth-child(3)', title: 'التنسيق الذكي ✨', text: '<b>اضغط هنا</b> لترتيب الأسئلة، ترقيمها آلياً، واستخراج نموذج الإجابات.', action: 'click', forceOpen: 'smartToolsMenu' },
-
-        { selector: '.insert-btn', title: 'أدوات الإدراج ➕', text: '<b>اضغط هنا</b> لفتح القوالب والأدوات المتقدمة.', action: 'click' },
-        { selector: '#insertMenu button:nth-child(2)', title: 'قالب صح/خطأ ✅', text: 'يُدرج سؤال صواب وخطأ جاهز للكتابة.', action: 'next', forceOpen: 'insertMenu' },
-        { selector: '#insertMenu button:nth-child(3)', title: 'قالب مقالي 📝', text: 'يُدرج سؤال مقالي مع مساحة للإجابة.', action: 'next', forceOpen: 'insertMenu' },
-        { selector: '#insertMenu button:nth-child(4)', title: 'استخراج نص (OCR) 📄', text: 'ميزة جبارة! ارفع صورة تحتوي على نص وسيحولها النظام لنص قابل للتعديل.', action: 'next', forceOpen: 'insertMenu' },
-        { selector: '#insertMenu button:nth-child(6)', title: 'إدراج صورة 🖼️', text: 'لإرفاق صورة توضيحية داخل السؤال.', action: 'next', forceOpen: 'insertMenu' },
-        { selector: '#insertMenu button:nth-child(1)', title: 'قالب اختياري 🔘', text: 'الآن <b>اضغط هنا</b> لإدراج سؤال MCQ للمتابعة.', action: 'click', forceOpen: 'insertMenu' },
-
-        { selector: '.grid-layout > .form-group:nth-child(1) .editor-toolbar', title: 'شريط أدوات الأسئلة 🛠️', text: 'يحتوي على أدوات التنسيق (تكبير، تلوين، محاذاة).', action: 'next' },
-        { selector: '.btn-voice', title: 'الإملاء الصوتي 🎙️', text: 'تعبت من الكتابة؟ اضغط هنا وتحدث، وسيقوم النظام بالكتابة نيابة عنك بدقة عالية!', action: 'next' },
-        { selector: '#questionsInput', title: 'محرر الأسئلة 📝', text: 'هنا تكتب أسئلتك. تضع الخيارات تحت بعضها، وتضع [✓] بجوار الخيار الصحيح للتعرف عليه آلياً.', action: 'next' },
-        { selector: '#answersInput', title: 'مفتاح الإجابات 🔑', text: 'يتولد تلقائياً هنا بعد ضغط (التنسيق الذكي)، أو يُكتب يدوياً.', action: 'next' },
-
-        // --- 3. الشريط الجانبي الفائق (هندسة الورقة) ---
-        { selector: '.dock-item[onclick*="generalSettingsPanel"]', title: 'التنسيق العام 🎨', text: '<b>اضغط هنا</b> لفتح لوحة التنسيق العام لورقة الامتحان.', action: 'click' },
-        { selector: '#generalSettingsPanel', title: 'لوحة التنسيق', text: 'من هنا تتحكم في نوع الخط، لون النصوص، لون الإطار الخارجي، والعلامة المائية الشفافة لحماية مذكرتك.', action: 'next', forceOpenPanel: 'generalSettingsPanel' },
-        { selector: '#generalSettingsPanel .close-panel-btn', title: 'إغلاق اللوحة ✖️', text: '<b>اضغط X</b> للإغلاق ومتابعة الجولة.', action: 'click', forceOpenPanel: 'generalSettingsPanel' },
-
-        { selector: '.dock-item[onclick*="examSettingsPanel"]', title: 'الترويسة العلوية 🏛️', text: 'لضبط ديباجة الامتحان (اسم الوزارة، المادة، والزمن) أعلى الصفحة.', action: 'next' },
-        { selector: '.dock-item[onclick*="questionSettingsPanel"]', title: 'بنيوية الأسئلة 📝', text: 'للتحكم في عرض الخيارات (أفقية/عمودية/شبكة) وتلوين الإجابة الصحيحة.', action: 'next' },
-        { selector: '.dock-item[onclick*="compactBubblePanel"]', title: 'البابل شيت المضغوط 📄', text: 'لدمج نموذج بابل شيت متطور أعلى ورقة الأسئلة مباشرة توفيراً للورق.', action: 'next' },
-        { selector: '.dock-item[onclick*="multiModelSettingsPanel"]', title: 'النماذج المتعددة 🔀', text: 'لإعداد أشكال ترقيم النماذج (A, B, C) وتحديد مكان طباعة الرمز.', action: 'next' },
-        { selector: '.dock-item[onclick*="bubbleSettingsPanel"]', title: 'تنسيقات البابل شيت ⭕', text: 'لتحديد شكل الدوائر (دائرة/مربع/بيضاوي) وحجمها وعدد الأعمدة للورقة المستقلة.', action: 'next' },
-        { selector: '.dock-item[onclick*="bubbleHeaderSettingsPanel"]', title: 'ترويسة البابل شيت 📋', text: 'لتخصيص بيانات الطالب والباركود وملاحظات التظليل للورقة المستقلة.', action: 'next' },
-        { selector: '.btn-dock-danger', title: 'مسح وتهيئة 🗑️', text: 'لمسح كل شيء والبدء في امتحان جديد كلياً.', action: 'next' },
-
-        // --- 4. التصدير والطباعة ---
-        { selector: '#questionActionButtons', title: 'منصة التصدير 🖨️', text: 'الأزرار السفلية تمكنك من الاستخراج بخيارات متعددة.', action: 'next' },
-        { selector: '.btn-pdf-student', title: 'نسخة الطالب', text: 'تطبع الورقة بدون الإجابات.', action: 'next' },
-        { selector: '.btn-pdf-teacher', title: 'نموذج الإجابة', text: 'تطبع الورقة مبرزة الإجابات الصحيحة.', action: 'next' },
-        { selector: '.btn-pdf-multi', title: 'النماذج المتعددة 🔀', text: 'تولد لك النماذج (A, B, C, D) مخلوطة ومجهزة للتصحيح بالكاميرا.', action: 'next' },
-        { selector: '.btn-json-export', title: 'تصدير / استيراد 💾', text: 'لحفظ الامتحان كملف JSON لتبادله مع زملائك أو الاحتفاظ به كنسخة احتياطية.', action: 'next' },
-
-        // --- 5. القسم الثاني (فصولي وطلابي LMS) ---
-        { selector: '#btnTabClassrooms', title: 'القسم الثاني: فصولي (LMS) 👨‍🏫', text: 'هنا المنظومة السحابية المتكاملة! <b>اضغط هنا</b> لفتح لوحة إدارة الفصول.', action: 'click' },
-        { selector: 'button[onclick="generateFromLessonPrompt()"]', title: 'توليد ذكي من درس 🧠', text: 'اكتب اسم الدرس وسيقوم الذكاء الاصطناعي بتوليد أسئلته فوراً ونقلك للمحرر.', action: 'next' },
-        { selector: 'button[onclick="openPublishOnlineModal()"]', title: 'نشر امتحان أونلاين 🌐', text: 'لرفع الامتحان للطلاب. 💡 الجديد: خيار (الواجب المخفي) ليكون واجباً سرياً بالكود فقط.', action: 'next' },
-        { selector: 'button[onclick="openManageExamsModal()"]', title: 'إدارة الامتحانات ⚙️', text: 'لتمديد أوقات الامتحانات المنشورة، مسحها، وتحديث الكشوفات بلمسة.', action: 'next' },
-        { selector: 'button[onclick="createNewClassroom()"]', title: 'إنشاء فصل جديد ➕', text: 'افتح فصلك، وقم بتوليد أكواد (VIP) للطلاب بصلاحية أيام محددة للبيع.', action: 'next' },
-        { selector: '#classroomsGrid', title: 'شبكة الفصول 🏫', text: 'ادخل لفصولك من هنا لرفع الملازم كروابط درايف/يوتيوب (ستتحول لروابط تحميل مباشرة للطالب)، وإدارة الدرجات والحسابات.', action: 'next' },
-
-        // --- 6. القسم الأخير (محرر النصوص) ---
-        { selector: '#btnTabText', title: 'القسم الثالث: محرر المستندات 📄', text: 'مساحتك الحرة! <b>اضغط هنا</b> لفتح المحرر.', action: 'click' },
-        { selector: '#textTab .editor-toolbar', title: 'أدوات التنسيق الشاملة 🛠️', text: 'محرر يشبه Word لكتابة الملازم والمذكرات الحرة وتنسيقها براحة تامة.', action: 'next' },
-        { selector: 'button[onclick="insertTable()"]', title: 'الجداول 📊', text: 'لإدراج جداول منسقة بلمسة واحدة.', action: 'next' },
-        { selector: 'button[onclick="insertMathEquation()"]', title: 'معادلات LaTeX ∑', text: 'لكتابة أقوى المعادلات الرياضية المعقدة بسهولة فائقة.', action: 'next' },
-        { selector: '#textActionButtons', title: 'طباعة المستند 🖨️', text: 'لطباعة أو تصدير মذكرتك النهائية كملف PDF جاهز للنشر.', action: 'next' }
+        { selector: '#mhActiveViewTitle', title: 'أهلاً بك في M&H Studio 🚀', text: 'منصتك المطورة بتصميم عصري جديد! <b>الموقع يعمل بدون إنترنت (Offline)</b> بعد فتحه أول مرة. يلا نلف سريعاً على أهم المزايا.', sidebar: false, tab: 'questions' },
+        { selector: '#mhDesktopSidebarToggle, .mh-mobile-menu-btn', title: 'القائمة الجانبية الذكية 🧭', text: 'من هنا تقدر تقفل وتفتح القائمة الجانبية في أي وقت لتكبير مساحة العمل بالكامل.', sidebar: false },
+        { selector: '#btnTabQuestions', title: 'بنك الأسئلة الشامل 📝', text: 'المكان الأساسي لكتابة الأسئلة، تنسيقها، وضبط الامتحانات والبابل شيت.', sidebar: true, tab: 'questions' },
+        { selector: '#btnTabClassrooms', title: 'فصولي وطلابي 👨‍🏫', text: 'إدارة الفصول السحابية، الدرجات، الأكواد، والامتحانات الأونلاين.', sidebar: true, tab: 'questions' },
+        { selector: '#btnTabText', title: 'محرر المستندات 📄', text: 'محرر حر لكتابة المذكرات والملخصات وتنسيقها للطباعة PDF.', sidebar: true, tab: 'questions' },
+        { selector: '.mh-sidebar .settings-dock', title: 'أدوات التصميم والإخراج 🎨', text: 'التنسيق العام، الترويسة، البابل شيت المضغوط، والنماذج المتعددة كلها منظمة هنا.', sidebar: true, tab: 'questions' },
+        { selector: '.mh-sidebar-footer', title: 'حسابك ومزامنة السحابة 🔐', text: 'سجل دخولك لحفظ مستنداتك سحابياً وإدارة اشتراكك وأجهزتك.', sidebar: true, tab: 'questions' },
+        { selector: '.btn-ai', title: 'المساعد الذكي ✨', text: 'حلل PDF وصور، ولّد أسئلة، ونسقها وأدرجها بضغطة زر.', sidebar: false },
+        { selector: '.btn-vip', title: 'ترقية VIP 👑', text: 'افتح تصدير النماذج المتعددة والبابل شيت بلا حدود.', sidebar: false },
+        { selector: '.theme-toggle', title: 'الوضع الليلي والنهاري 🌙', text: 'بدّل بين الوضع الفاتح والداكن لراحة عينيك أثناء الشغل.', sidebar: false },
+        { selector: '#questionsInput', title: 'محرر الأسئلة ⚡', text: 'اكتب أسئلتك هنا وحط علامة [✓] بجانب الإجابة الصحيحة للتعرف عليها آلياً.', sidebar: false, tab: 'questions' },
+        { selector: '#questionActionButtons', title: 'منصة التصدير السريعة 🖨️', text: 'اطبع نسخة الطالب، نموذج الإجابة، النماذج المتعددة، أو احفظ واستورد ملفات JSON.', sidebar: false, tab: 'questions' }
     ];
 
-    let currentStepIndex = 0;
-    let currentTarget = null;
-    let clickListener = null;
-    let animationFrameId = null;
+    let idx = 0;
 
     window.forceCloseTour = function () {
-        cancelAnimationFrame(animationFrameId);
-        tourElements.forEach(el => el.remove());
-        if (document.getElementById('tourDynamicStyles')) document.getElementById('tourDynamicStyles').remove();
-        window.removeEventListener('wheel', preventScroll);
-        window.removeEventListener('touchmove', preventScroll);
-        if (clickListener) document.body.removeEventListener('click', clickListener, true);
-        localStorage.setItem('mh_pro_tour_done_v3', 'yes'); // تسجيل الإغلاق بالنسخة الجديدة
+        backdrop.remove();
+        ring.remove();
+        card.remove();
+        const st = document.getElementById('tourDynamicStylesV4');
+        if (st) st.remove();
+        window.removeEventListener('resize', positionCurrent);
+        if (window.innerWidth <= 1024 && typeof window.mhToggleSidebar === 'function') {
+            window.mhToggleSidebar(false);
+        }
+        localStorage.setItem(TOUR_KEY, 'yes');
     };
 
-    function endTour() {
-        window.forceCloseTour();
-        if (typeof showToast === 'function') showToast('انتهت الجولة بنجاح! أنت الآن محترف 🚀', 'success');
+    function getVisibleTarget(selector) {
+        const parts = selector.split(',').map(s => s.trim());
+        for (const p of parts) {
+            const el = document.querySelector(p);
+            if (!el) continue;
+            const r = el.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) return el;
+        }
+        return document.querySelector(parts[0]);
     }
 
-    function trackTarget() {
-        if (!currentTarget) return;
+    function positionCard(rect) {
+        const pad = 12;
+        const cw = card.offsetWidth || 320;
+        const ch = card.offsetHeight || 200;
+        let top = rect.bottom + 14;
+        if (top + ch > window.innerHeight - pad) {
+            top = Math.max(pad, rect.top - ch - 14);
+        }
+        if (top + ch > window.innerHeight - pad) {
+            top = Math.max(pad, (window.innerHeight - ch) / 2);
+        }
+        let left = rect.left + (rect.width / 2) - (cw / 2);
+        left = Math.max(pad, Math.min(window.innerWidth - cw - pad, left));
+        card.style.top = top + 'px';
+        card.style.left = left + 'px';
+    }
 
-        const rect = currentTarget.getBoundingClientRect();
-        if (rect.width === 0 || rect.height === 0) {
-            animationFrameId = requestAnimationFrame(trackTarget);
+    function positionCurrent() {
+        const step = steps[idx];
+        if (!step) return;
+        const target = getVisibleTarget(step.selector);
+        if (!target) {
+            ring.style.opacity = '0';
+            card.style.top = Math.max(20, (window.innerHeight - (card.offsetHeight || 220)) / 2) + 'px';
+            card.style.left = Math.max(12, (window.innerWidth - (card.offsetWidth || 320)) / 2) + 'px';
             return;
         }
-
-        const padding = 6;
-
-        oTop.style.top = '0'; oTop.style.left = '0'; oTop.style.width = '100vw'; oTop.style.height = Math.max(0, rect.top - padding) + 'px';
-        oBottom.style.top = (rect.bottom + padding) + 'px'; oBottom.style.left = '0'; oBottom.style.width = '100vw'; oBottom.style.height = Math.max(0, window.innerHeight - (rect.bottom + padding)) + 'px';
-        oLeft.style.top = Math.max(0, rect.top - padding) + 'px'; oLeft.style.left = '0'; oLeft.style.width = Math.max(0, rect.left - padding) + 'px'; oLeft.style.height = (rect.height + padding * 2) + 'px';
-        oRight.style.top = Math.max(0, rect.top - padding) + 'px'; oRight.style.left = (rect.right + padding) + 'px'; oRight.style.width = Math.max(0, window.innerWidth - (rect.right + padding)) + 'px'; oRight.style.height = (rect.height + padding * 2) + 'px';
-
-        pulseRing.style.top = (rect.top - padding) + 'px';
-        pulseRing.style.left = (rect.left - padding) + 'px';
-        pulseRing.style.width = (rect.width + padding * 2) + 'px';
-        pulseRing.style.height = (rect.height + padding * 2) + 'px';
-
-        let tooltipTop = rect.bottom + padding + 15;
-        let tooltipLeft = rect.left + (rect.width / 2) - 160;
-
-        if (rect.right > window.innerWidth - 120) {
-            tooltipLeft = rect.left - 340;
-        }
-
-        if (tooltipTop + 200 > window.innerHeight) {
-            tooltipTop = rect.top - padding - 220;
-            if (tooltipTop < 0) tooltipTop = window.innerHeight / 2 - 100;
-        }
-        if (tooltipLeft < 10) tooltipLeft = 10;
-        if (tooltipLeft + 320 > window.innerWidth) tooltipLeft = window.innerWidth - 330;
-
-        tooltip.style.top = tooltipTop + 'px';
-        tooltip.style.left = tooltipLeft + 'px';
-
-        animationFrameId = requestAnimationFrame(trackTarget);
+        const rect = target.getBoundingClientRect();
+        const p = 5;
+        ring.style.opacity = '1';
+        ring.style.top = Math.max(4, rect.top - p) + 'px';
+        ring.style.left = Math.max(4, rect.left - p) + 'px';
+        ring.style.width = Math.max(24, rect.width + p * 2) + 'px';
+        ring.style.height = Math.max(24, rect.height + p * 2) + 'px';
+        positionCard(rect);
     }
 
-    function processStep() {
-        if (currentStepIndex >= steps.length) {
-            endTour();
-            return;
+    function renderStep() {
+        const step = steps[idx];
+        if (!step) return window.forceCloseTour();
+
+        if (step.tab && typeof switchTab === 'function') {
+            const btnId = step.tab === 'questions' ? 'btnTabQuestions' : (step.tab === 'classrooms' ? 'btnTabClassrooms' : 'btnTabText');
+            const btn = document.getElementById(btnId);
+            if (btn && !btn.classList.contains('active')) switchTab(step.tab, btn);
         }
 
-        const step = steps[currentStepIndex];
-
-        if (step.forceOpen) {
-            let menuEl = document.getElementById(step.forceOpen);
-            if (menuEl) menuEl.style.display = 'flex';
-        }
-        if (step.forceOpenPanel) {
-            let panelEl = document.getElementById(step.forceOpenPanel);
-            if (panelEl) panelEl.style.display = 'block';
-        }
-        if (step.forceOpenModal) {
-            let modalEl = document.getElementById(step.forceOpenModal);
-            if (modalEl) modalEl.style.display = 'flex';
+        if (window.innerWidth > 1024) {
+            if (step.sidebar && typeof window.mhToggleDesktopSidebar === 'function') window.mhToggleDesktopSidebar(false);
+        } else {
+            if (typeof window.mhToggleSidebar === 'function') window.mhToggleSidebar(!!step.sidebar);
         }
 
-        let retryCount = 0;
+        const pct = Math.round(((idx + 1) / steps.length) * 100);
+        const isLast = idx === steps.length - 1;
 
-        function findTarget() {
-            currentTarget = document.querySelector(step.selector);
+        card.innerHTML = `
+            <div class="mh-tour-top">
+                <span class="mh-tour-badge">خطوة ${idx + 1} من ${steps.length}</span>
+                <button type="button" class="mh-tour-close" id="mhTourCloseBtn" aria-label="إغلاق">×</button>
+            </div>
+            <h4 class="mh-tour-title">${step.title}</h4>
+            <p class="mh-tour-text">${step.text}</p>
+            <div class="mh-tour-progress"><div class="mh-tour-bar" style="width:${pct}%"></div></div>
+            <div class="mh-tour-actions">
+                <button type="button" class="mh-tour-btn mh-tour-btn-skip" id="mhTourSkipBtn">تخطي</button>
+                <div style="display:flex; gap:8px;">
+                    ${idx > 0 ? '<button type="button" class="mh-tour-btn mh-tour-btn-prev" id="mhTourPrevBtn">السابق</button>' : ''}
+                    <button type="button" class="mh-tour-btn mh-tour-btn-next" id="mhTourNextBtn">${isLast ? 'إنهاء 🚀' : 'التالي ←'}</button>
+                </div>
+            </div>
+        `;
 
-            if (currentTarget && window.getComputedStyle(currentTarget).display === 'none') {
-                currentTarget = null;
-            }
-
-            if ((!currentTarget || currentTarget.offsetParent === null) && retryCount < 15) {
-                retryCount++;
-                setTimeout(findTarget, 100);
-                return;
-            }
-
-            if (!currentTarget) {
-                currentStepIndex++;
-                processStep();
-                return;
-            }
-
-            currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            cancelAnimationFrame(animationFrameId);
-            trackTarget();
-
-            let actionHtml = '';
-            if (step.action === 'click') {
-                actionHtml = `<div style="background:#fef3c7; color:#b45309; padding:8px; border-radius:8px; text-align:center; font-size:13px; font-weight:bold; margin-top:15px; border:1px dashed #f59e0b; animation: pulseBrightGold 1.5s infinite;">👉 انقر فعلياً على العنصر المضيء للمتابعة</div>`;
+        card.querySelector('#mhTourCloseBtn').onclick = () => window.forceCloseTour();
+        card.querySelector('#mhTourSkipBtn').onclick = () => window.forceCloseTour();
+        const prevBtn = card.querySelector('#mhTourPrevBtn');
+        if (prevBtn) prevBtn.onclick = () => { idx = Math.max(0, idx - 1); renderStep(); };
+        card.querySelector('#mhTourNextBtn').onclick = () => {
+            if (isLast) {
+                window.forceCloseTour();
+                if (typeof showToast === 'function') showToast('أهلاً بك في M&H Studio! جاهز للانطلاق 🚀', 'success');
             } else {
-                actionHtml = `
-                <div style="display:flex; justify-content:flex-end; margin-top:15px;">
-                    <button id="tourNextBtn" style="background:#10b981; color:#fff; border:none; padding:8px 20px; border-radius:8px; cursor:pointer; font-weight:900; font-family:inherit;">متابعة ⬅️</button>
-                </div>`;
+                idx++;
+                renderStep();
             }
+        };
 
-            tooltip.innerHTML = `
-                <button onclick="window.forceCloseTour()" style="position:absolute; top:10px; left:10px; background:transparent; border:none; color:#94a3b8; font-size:18px; cursor:pointer;" title="إغلاق الجولة">✖</button>
-                <h3 style="margin:0 0 10px 0; color:#10b981; font-size:18px; font-weight:900;">${step.title}</h3>
-                <p style="margin:0; color:#334155; font-size:14px; line-height:1.6; font-weight:bold;">${step.text}</p>
-                ${actionHtml}
-            `;
-
-            if (clickListener) document.body.removeEventListener('click', clickListener, true);
-
-            if (step.action === 'click') {
-                clickListener = function (e) {
-                    if (currentTarget.contains(e.target) || currentTarget === e.target) {
-                        document.body.removeEventListener('click', clickListener, true);
-                        currentStepIndex++;
-                        setTimeout(processStep, 600);
-                    }
-                };
-                document.body.addEventListener('click', clickListener, true);
-            } else {
-                document.getElementById('tourNextBtn').onclick = (e) => {
-                    e.stopPropagation(); 
-                    currentStepIndex++;
-                    processStep();
-                };
+        setTimeout(() => {
+            const target = getVisibleTarget(step.selector);
+            if (target && target.scrollIntoView) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
             }
-        }
-        findTarget();
+            setTimeout(positionCurrent, 280);
+        }, 180);
     }
 
-    setTimeout(processStep, 500);
+    window.addEventListener('resize', positionCurrent);
+    renderStep();
 };
 
 function initTourSetup() {
@@ -3547,46 +3538,6 @@ if (document.readyState === 'complete') {
 } else {
     window.addEventListener('load', initTourSetup);
 }
-
-window.runSmartOnboardingTour = runSmartOnboardingTour;
-
-function initTourSetup() {
-    setTimeout(() => {
-        if (typeof window.runSmartOnboardingTour === 'function') {
-            window.runSmartOnboardingTour(false);
-        }
-    }, 1500);
-}
-
-if (document.readyState === 'complete') {
-    initTourSetup();
-} else {
-    window.addEventListener('load', initTourSetup);
-}
-
-// 💡 المراقبة الذكية لضمان عمل الجولة مرة واحدة فقط للمستخدم الجديد
-function initTourSetup() {
-    setTimeout(() => {
-        if (typeof window.runSmartOnboardingTour === 'function') {
-            window.runSmartOnboardingTour(false);
-        }
-    }, 1500);
-}
-
-if (document.readyState === 'complete') {
-    initTourSetup();
-} else {
-    window.addEventListener('load', initTourSetup);
-}
-// جعل الدالة متاحة عالمياً إذا أردت استدعاءها من زر في واجهة المستخدم مستقبلاً
-window.runSmartOnboardingTour = runSmartOnboardingTour;
-
-// مراقب التحميل لتشغيل الجولة للمستخدمين الجدد
-window.addEventListener('load', () => {
-    runSmartOnboardingTour(false);
-});
-
-window.addEventListener('load', runSmartOnboardingTour);
 
 // 1. الدالة الأساسية لتوليد وعرض النماذج المضغوطة
 function generateCompactEmptyBubbleSheet() {
@@ -4305,7 +4256,7 @@ async function captureAndGradeEnterprise() {
                 </div>
                 <div style="text-align: center;">
                     <span style="color: #94a3b8; font-size: 11px;">النموذج (رؤية حاسوبية)</span><br>
-                    <strong style="color: #c084fc; font-size: 14px;"><i class='bx bx-barcode-reader'></i> ${result.detectedModel}Strong>
+                    <strong style="color: #c084fc; font-size: 14px;"><i class='bx bx-barcode-reader'></i> ${result.detectedModel}</strong>
                 </div>
                 <div style="text-align: left; background: ${gradeColor}20; padding: 5px 15px; border-radius: 20px; border: 1px solid ${gradeColor}50;">
                     <span style="color: ${gradeColor}; font-weight: 900; font-size: 14px;">التقييم: ${gradeText}</span>
@@ -6252,7 +6203,7 @@ function renderExamsListUI(exams, safeTime = Date.now()) {
 
         let startDateTime = data.startTime ? new Date(data.startTime).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : 'فوري';
         let endDateTime = data.endTime ? new Date(data.endTime).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : 'غير محدد';
-        let safeTitleAttr = String(data.title || '').replace(/'/g, "\'");
+        let safeTitleAttr = String(data.title || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r?\n/g, ' ');
 
         let qrBtnHtml = (mode === 'qr' || mode === 'both')
             ? `<button onclick="openExamQRPopup('${data.id}', '${safeTitleAttr}')" title="عرض وتحميل QR Code" style="background: #0f172a; color: #fff; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; transition: 0.2s;"><i class='bx bx-qr'></i> عرض QR</button>
