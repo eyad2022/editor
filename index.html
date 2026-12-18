@@ -25,7 +25,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&amp;family=Tajawal:wght@400;700;900&amp;family=Almarai:wght@400;700;800&amp;family=Readex+Pro:wght@400;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet"/>
 <link href="icon.png" rel="icon" type="image/png"/>
-<link href="style.css?v=7" rel="stylesheet"/>
+<link href="style.css?v=8" rel="stylesheet"/>
 <link href="./manifest.json" rel="manifest"/>
 <meta content="#6366f1" name="theme-color"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/polyfill/3.104.0/polyfill.min.js"></script>
@@ -39,27 +39,52 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
-<div class="cb-shell" id="cbShell">
-<header class="top-navbar cb-topbar">
-<div class="cb-brand">
-<div class="cb-logo-box">M&amp;H</div>
-<div class="cb-brand-text">
-<div class="nav-center"><h2 class="cb-brand-title">M&amp;H CARBON <span class="cb-live-dot"></span></h2></div>
-<span class="cb-brand-sub">COMMAND // OS v7</span>
+<div aria-hidden="true" class="ae-cosmos">
+<div class="ae-orb o1"></div>
+<div class="ae-orb o2"></div>
+<div class="ae-orb o3"></div>
 </div>
+<div class="mh-studio-shell" id="mhStudioShell">
+<div class="mh-shell-backdrop" id="mhSidebarBackdrop" onclick="mhToggleSidebar(false)"></div>
+<aside aria-label="التنقل الرئيسي" class="mh-sidebar" id="mhSidebar">
+<div class="mh-sidebar-brand">
+<div aria-hidden="true" class="mh-brand-mark">M&amp;H</div>
+<div class="mh-brand-copy">
+<div class="mh-brand-name">M&amp;H AETHER <span class="mh-pro-pill">OS</span></div>
+<div class="mh-brand-tag">استوديو المعلم الذكي</div>
 </div>
-<div class="tabs cb-modules">
-<button class="tab-btn active" id="btnTabQuestions" onclick="switchTab('questions', this)"><span class="cb-num">01</span><span>بنك الأسئلة</span></button>
-<button class="tab-btn" id="btnTabClassrooms" onclick="switchTab('classrooms', this)"><span class="cb-num">02</span><span>الفصول</span></button>
+<button aria-label="إخفاء القائمة" class="mh-sidebar-collapse-btn" onclick="mhToggleDesktopSidebar()" title="إخفاء القائمة" type="button">
+<i class="bx bx-chevrons-right"></i>
+</button>
+<button aria-label="إغلاق القائمة" class="mh-sidebar-close" onclick="mhToggleSidebar(false)" type="button">
+<i class="bx bx-x"></i>
+</button>
+</div>
+<div class="mh-sidebar-scroll">
+<div class="mh-side-label">الأقسام الرئيسية</div>
+<div class="tabs mh-nav-group">
+<button class="tab-btn active" id="btnTabQuestions" onclick="switchTab('questions', this)"><span class="mh-nav-ico"><i class="bx bx-layer"></i></span><span class="mh-nav-txt"><span class="mh-nav-title">بنك الأسئلة</span><span class="mh-nav-sub">هندسة وتصدير الامتحانات</span></span><span aria-hidden="true" class="mh-nav-dot"></span></button>
+<button class="tab-btn" id="btnTabClassrooms" onclick="switchTab('classrooms', this)"><span class="mh-nav-ico"><i class="bx bx-group"></i></span><span class="mh-nav-txt"><span class="mh-nav-title">الفصول والطلاب</span><span class="mh-nav-sub">الحصص والدرجات والأونلاين</span></span><span aria-hidden="true" class="mh-nav-dot"></span></button>
 <!-- <button class="tab-btn" id="btnTabBooklet" onclick="switchTab('booklet', this)">
         <i class='bx bx-book-open'></i> صانع الملازم
       </button> -->
-<button class="tab-btn" id="btnTabText" onclick="switchTab('text', this)"><span class="cb-num">03</span><span>المستندات</span></button>
+<button class="tab-btn" id="btnTabText" onclick="switchTab('text', this)"><span class="mh-nav-ico"><i class="bx bx-file-blank"></i></span><span class="mh-nav-txt"><span class="mh-nav-title">محرر المستندات</span><span class="mh-nav-sub">المذكرات والملخصات للطباعة</span></span><span aria-hidden="true" class="mh-nav-dot"></span></button>
 </div>
-<div class="cb-actions" id="cbSlotActions"><div class="nav-left">
-<button class="nav-btn btn-ai" onclick="requireVIP('ai', null)"><i class="bx bxs-magic-wand"></i><span>AI</span></button>
-<button class="nav-btn btn-vip" onclick="openVIPModalManual()"><i class="bx bx-crown"></i><span>VIP</span></button>
-</div><button class="theme-toggle" onclick="toggleTheme()" title="تبديل الوضع الداكن/المضيء"><i class="bx bx-moon cb-moon"></i><i class="bx bx-sun cb-sun"></i></button><div class="nav-right" style="position: relative">
+<div class="mh-side-label mh-side-label-tools" id="mhToolsLabel">أدوات التصميم والإخراج</div>
+<div class="settings-dock mh-dock-list">
+<button class="dock-item" onclick="toggleFloatingPanel('generalSettingsPanel')" title="التنسيق العام للمستند"><span class="mh-tool-ico"><i class="bx bx-palette"></i></span><span class="mh-tool-label">التنسيق العام</span><i class="bx bx-chevron-left mh-tool-arrow"></i></button>
+<button class="dock-item" onclick="toggleFloatingPanel('examSettingsPanel')" title="هندسة الترويسة العلوية"><span class="mh-tool-ico"><i class="bx bx-layout"></i></span><span class="mh-tool-label">هندسة الترويسة</span><i class="bx bx-chevron-left mh-tool-arrow"></i></button>
+<button class="dock-item" onclick="toggleFloatingPanel('questionSettingsPanel')" title="التحكم في بنيوية الأسئلة"><span class="mh-tool-ico"><i class="bx bx-list-check"></i></span><span class="mh-tool-label">بنية الأسئلة</span><i class="bx bx-chevron-left mh-tool-arrow"></i></button>
+<div class="dock-divider"></div>
+<button class="dock-item" onclick="toggleFloatingPanel('compactBubblePanel')" title="نظام البابل شيت المضغوط"><span class="mh-tool-ico"><i class="bx bx-grid-small"></i></span><span class="mh-tool-label">البابل شيت المضغوط</span><i class="bx bx-chevron-left mh-tool-arrow"></i></button>
+<button class="dock-item" onclick="toggleFloatingPanel('multiModelSettingsPanel')" title="توليد النماذج المتعددة"><span class="mh-tool-ico"><i class="bx bx-shuffle"></i></span><span class="mh-tool-label">نماذج متعددة</span><i class="bx bx-chevron-left mh-tool-arrow"></i></button>
+<button class="dock-item" onclick="toggleFloatingPanel('bubbleSettingsPanel')" title="تنسيقات ومحاذاة البابل شيت"><span class="mh-tool-ico"><i class="bx bx-radio-circle-marked"></i></span><span class="mh-tool-label">تنسيق البابل شيت</span><i class="bx bx-chevron-left mh-tool-arrow"></i></button>
+<button class="dock-item" onclick="toggleFloatingPanel('bubbleHeaderSettingsPanel')" title="تخصيص ترويسة البابل شيت"><span class="mh-tool-ico"><i class="bx bx-spreadsheet"></i></span><span class="mh-tool-label">ترويسة البابل شيت</span><i class="bx bx-chevron-left mh-tool-arrow"></i></button>
+<div class="dock-divider"></div>
+<button class="dock-item btn-dock-danger" onclick="document.getElementById('confirmModal').style.display = 'flex'" title="مسودة جديدة (مسح الكل)"><span class="mh-tool-ico"><i class="bx bx-trash"></i></span><span class="mh-tool-label">مسودة جديدة</span><i class="bx bx-chevron-left mh-tool-arrow"></i></button>
+</div>
+</div>
+<div class="mh-sidebar-footer" id="mhSlotProfile"><div class="nav-right mh-profile-area" style="position: relative">
 <!-- أزرار الضيوف (تختفي عند تسجيل الدخول) -->
 <div id="guestNavButtons" style="display: flex; gap: 12px">
 <button class="nav-btn btn-outline" onclick="openLoginModal()">
@@ -135,19 +160,53 @@
 </div>
 </div>
 </div></div>
-</header>
-<div class="settings-dock cb-ribbon">
-<button class="dock-item" onclick="toggleFloatingPanel('generalSettingsPanel')" title="التنسيق العام للمستند"><i class="bx bx-palette"></i><span>التنسيق</span></button>
-<button class="dock-item" onclick="toggleFloatingPanel('examSettingsPanel')" title="هندسة الترويسة العلوية"><i class="bx bx-layout"></i><span>الترويسة</span></button>
-<button class="dock-item" onclick="toggleFloatingPanel('questionSettingsPanel')" title="التحكم في بنيوية الأسئلة"><i class="bx bx-list-check"></i><span>الأسئلة</span></button>
-<div class="dock-divider"></div>
-<button class="dock-item" onclick="toggleFloatingPanel('compactBubblePanel')" title="نظام البابل شيت المضغوط"><i class="bx bx-grid-small"></i><span>بابل مضغوط</span></button>
-<button class="dock-item" onclick="toggleFloatingPanel('multiModelSettingsPanel')" title="توليد النماذج المتعددة"><i class="bx bx-shuffle"></i><span>نماذج</span></button>
-<button class="dock-item" onclick="toggleFloatingPanel('bubbleSettingsPanel')" title="تنسيقات ومحاذاة البابل شيت"><i class="bx bx-radio-circle-marked"></i><span>البابل شيت</span></button>
-<button class="dock-item" onclick="toggleFloatingPanel('bubbleHeaderSettingsPanel')" title="تخصيص ترويسة البابل شيت"><i class="bx bx-spreadsheet"></i><span>ترويسة البابل</span></button>
-<div class="dock-divider"></div>
-<button class="dock-item btn-dock-danger" onclick="document.getElementById('confirmModal').style.display = 'flex'" title="مسودة جديدة (مسح الكل)"><i class="bx bx-trash"></i><span>جديد</span></button>
+</aside>
+<div class="mh-workspace">
+<header class="top-navbar mh-topbar">
+<div class="mh-topbar-start">
+<button aria-label="فتح القائمة" class="mh-mobile-menu-btn" onclick="mhToggleSidebar(true)" type="button">
+<i class="bx bx-menu-alt-right"></i>
+</button>
+<button class="mh-desktop-sidebar-btn" id="mhDesktopSidebarToggle" onclick="mhToggleDesktopSidebar()" type="button">
+<i class="bx bx-sidebar"></i>
+<span class="mh-toggle-lbl" id="mhToggleLabel">إخفاء القائمة</span>
+</button>
+<div aria-hidden="true" class="mh-topbar-divider"></div>
+<div class="nav-center mh-view-meta">
+<h2 class="mh-view-title" id="mhActiveViewTitle">بنك الأسئلة الشامل</h2>
+<div class="mh-view-sub" id="mhActiveViewSub">إنشاء، تنسيق، وتصدير الامتحانات والبابل شيت</div>
 </div>
+</div>
+<div class="mh-topbar-end" id="mhSlotTopActions"><div class="nav-left">
+<button class="nav-btn btn-ai" onclick="requireVIP('ai', null)"><i class="bx bxs-magic-wand"></i><span>AI</span></button>
+<button class="nav-btn btn-vip" onclick="openVIPModalManual()"><i class="bx bx-crown"></i><span>VIP</span></button>
+</div><button class="theme-toggle" onclick="toggleTheme()" title="تبديل الوضع الداكن/المضيء"><i class="bx bx-moon mh-icon-moon"></i><i class="bx bx-sun mh-icon-sun"></i></button></div>
+</header>
+<main class="mh-canvas">
+<div class="mh-canvas-inner">
+<section aria-label="لوحة القيادة" class="ae-hero">
+<div class="ae-hero-left">
+<div class="ae-status-row">
+<span class="ae-chip"><span class="ae-pulse-dot"></span>جاهز بدون إنترنت</span>
+<span class="ae-chip cyan" id="aeModeBadge">وضع بنك الأسئلة</span>
+</div>
+<h1 class="ae-hero-title" id="aeHeroTitle">غرفة التحكم الذكية — M&amp;H AETHER</h1>
+<p class="ae-hero-sub" id="aeHeroSub">أنشئ الامتحانات والبابل شيت ونظم فصولك بواجهة أسرع وأكثر وضوحاً.</p>
+</div>
+<div class="ae-hero-stats">
+<div class="ae-stat-pill">
+<i class="bx bx-layer"></i>
+<div>
+<strong id="aeLiveCount">0</strong>
+<span>أسطر المحرر</span>
+</div>
+</div>
+<button class="ae-tour-btn" onclick="if (typeof runSmartOnboardingTour==='function') runSmartOnboardingTour(true);" type="button">
+<i class="bx bx-compass"></i>
+<span>جولة سريعة</span>
+</button>
+</div>
+</section>
 <div class="setup-container" id="setupContainer">
 
 <div class="input-section active" id="questionsTab">
@@ -675,13 +734,16 @@
 </div>
 </div>
 </div>
-<section aria-label="منصة التصدير" class="cb-export-deck" id="cbExportDeck">
-<div class="cb-export-label">EXPORT // COMMAND DECK</div>
-<div id="cbSlotExport"><div class="action-buttons" id="questionActionButtons">
-<button class="action-btn btn-pdf-student" onclick="requireVIP('export', 'student')"><i class="bx bx-printer"></i><span>نسخة الطالب PDF</span></button>
-<button class="action-btn btn-pdf-teacher" onclick="requireVIP('export', 'teacher')"><i class="bx bx-badge-check"></i><span>نموذج الإجابة</span></button>
-<button class="action-btn btn-pdf-both" onclick="requireVIP('export', 'both')"><i class="bx bx-copy-alt"></i><span>تصدير الكل</span></button>
-<button class="action-btn btn-pdf-multi" onclick="requireVIP('multi', null)"><i class="bx bx-shuffle"></i><span>نماذج متعددة</span></button>
+<section aria-label="منصة التصدير والطباعة" class="mh-export-dock" id="mhExportDock">
+<div class="mh-export-head">
+<span aria-hidden="true" class="mh-export-dot"></span>
+<span class="mh-export-kicker">منصة التصدير والإجراءات السريعة</span>
+</div>
+<div id="mhSlotActions"><div class="action-buttons" id="questionActionButtons">
+<button class="action-btn btn-pdf-student" onclick="requireVIP('export', 'student')"><span class="mh-exp-ico"><i class="bx bx-user"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">نسخة الطالب</span><span class="mh-exp-sub">PDF جاهز للطباعة بدون حل</span></span></button>
+<button class="action-btn btn-pdf-teacher" onclick="requireVIP('export', 'teacher')"><span class="mh-exp-ico"><i class="bx bx-badge-check"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">نموذج الإجابة</span><span class="mh-exp-sub">نسخة المعلم مع الحلول</span></span></button>
+<button class="action-btn btn-pdf-both" onclick="requireVIP('export', 'both')"><span class="mh-exp-ico"><i class="bx bx-copy-alt"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">تصدير المستند كاملاً</span><span class="mh-exp-sub">الطالب + نموذج الإجابة معاً</span></span></button>
+<button class="action-btn btn-pdf-multi" onclick="requireVIP('multi', null)"><span class="mh-exp-ico"><i class="bx bx-shuffle"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">نماذج متعددة</span><span class="mh-exp-sub">توليد نسخ أ / ب / ج عشوائية</span></span></button>
 <!-- زر التصحيح بالكاميرا
         <button
           class="action-btn"
@@ -691,14 +753,31 @@
           <i class="icon" style="font-size: 30px !important; background: rgba(255,255,255,0.2);">📷</i> 
           <span>تصحيح بالكاميرا</span>
         </button> -->
-<button class="action-btn btn-json-export" onclick="exportQuestionsToJSON()"><i class="bx bx-download"></i><span>حفظ JSON</span></button>
+<button class="action-btn btn-json-export" onclick="exportQuestionsToJSON()"><span class="mh-exp-ico"><i class="bx bx-download"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">حفظ JSON</span><span class="mh-exp-sub">نسخة احتياطية للملف</span></span></button>
 <input accept=".json" id="importJsonInput" onchange="importQuestionsFromJSON(event)" style="display: none" type="file"/>
-<button class="action-btn btn-json-import" onclick="document.getElementById('importJsonInput').click()"><i class="bx bx-upload"></i><span>استيراد JSON</span></button>
+<button class="action-btn btn-json-import" onclick="document.getElementById('importJsonInput').click()"><span class="mh-exp-ico"><i class="bx bx-upload"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">استيراد JSON</span><span class="mh-exp-sub">فتح بنك أسئلة محفوظ</span></span></button>
 </div><div class="action-buttons" id="textActionButtons" style="display: none">
-<button class="action-btn btn-pdf-general" onclick="executeExport('text')"><i class="bx bx-printer"></i><span>طباعة المستند PDF</span></button>
+<button class="action-btn btn-pdf-general" onclick="executeExport('text')"><span class="mh-exp-ico"><i class="bx bx-printer"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">بدء عملية الطباعة</span><span class="mh-exp-sub">تصدير المستند بصيغة PDF احترافية</span></span></button>
 </div></div>
 </section>
 </div>
+</main>
+</div>
+</div>
+<nav aria-label="شريط التنقل السريع" class="mh-mobile-nav">
+<button class="mh-mnav-btn active" data-mh-tab="questions" onclick="if (typeof switchTab==='function') { switchTab('questions', document.getElementById('btnTabQuestions')); } mhSyncMobileNav('questions');" type="button">
+<i class="bx bx-layer"></i><span>الأسئلة</span>
+</button>
+<button class="mh-mnav-btn" data-mh-tab="classrooms" onclick="if (typeof switchTab==='function') { switchTab('classrooms', document.getElementById('btnTabClassrooms')); } mhSyncMobileNav('classrooms');" type="button">
+<i class="bx bx-group"></i><span>الفصول</span>
+</button>
+<button class="mh-mnav-btn" data-mh-tab="text" onclick="if (typeof switchTab==='function') { switchTab('text', document.getElementById('btnTabText')); } mhSyncMobileNav('text');" type="button">
+<i class="bx bx-file-blank"></i><span>المستندات</span>
+</button>
+<button class="mh-mnav-btn" onclick="mhToggleSidebar(true)" type="button">
+<i class="bx bx-sliders-alt"></i><span>الأدوات</span>
+</button>
+</nav>
 
 <!-- الناف بار العلوي العصري -->
 
@@ -1726,7 +1805,7 @@
 </div>
 </div>
 <div id="printArea"></div>
-<script src="script.js?v=7"></script>
+<script src="script.js?v=8"></script>
 <script src="main.js"></script>
 <!-- سكريبت القوائم العائمة والمراقب الذكي (Observer) -->
 <script>
@@ -2366,21 +2445,140 @@
     });
   </script>
 
-<script id="cb-carbon-ui-v7">
+<script id="mh-studio-ui-v6">
 (function () {
-  function syncDeckVisibility() {
-    const active = document.querySelector('.tabs .tab-btn.active');
-    const deck = document.getElementById('cbExportDeck');
-    if (deck && active) {
-      deck.style.display = (active.id === 'btnTabClassrooms') ? 'none' : '';
-    }
+  const VIEW_META = {
+    btnTabQuestions: { title: 'بنك الأسئلة الشامل', badge: 'وضع بنك الأسئلة', sub: 'إنشاء، تنسيق، وتصدير الامتحانات والبابل شيت', key: 'questions', showExport: true, showTools: true },
+    btnTabClassrooms: { title: 'فصولي وطلابي', badge: 'وضع الفصول السحابية', sub: 'إدارة الفصول، الدرجات، والاختبارات الأونلاين', key: 'classrooms', showExport: false, showTools: false },
+    btnTabText: { title: 'محرر النصوص والمستندات', badge: 'وضع محرر المستندات', sub: 'كتابة المذكرات والملخصات وتنسيقها للطباعة', key: 'text', showExport: true, showTools: true }
+  };
+
+  function updateToggleLabel(isCollapsed) {
+    const lbl = document.getElementById('mhToggleLabel');
+    if (lbl) lbl.textContent = isCollapsed ? 'إظهار القائمة' : 'إخفاء القائمة';
   }
+
+  window.mhToggleDesktopSidebar = function (forceCollapsed) {
+    const shell = document.getElementById('mhStudioShell');
+    if (!shell) return;
+    const next = (typeof forceCollapsed === 'boolean') ? forceCollapsed : !shell.classList.contains('sidebar-collapsed');
+    shell.classList.toggle('sidebar-collapsed', next);
+    updateToggleLabel(next);
+    try { localStorage.setItem('mh_sidebar_collapsed', next ? '1' : '0'); } catch (e) {}
+  };
+
+  window.mhToggleSidebar = function (forceOpen) {
+    const sb = document.getElementById('mhSidebar');
+    const bd = document.getElementById('mhSidebarBackdrop');
+    if (!sb || !bd) return;
+    const open = (typeof forceOpen === 'boolean') ? forceOpen : !sb.classList.contains('open');
+    sb.classList.toggle('open', open);
+    bd.classList.toggle('open', open);
+    document.body.style.overflow = (open && window.innerWidth <= 1024) ? 'hidden' : '';
+  };
+
+  window.mhSyncMobileNav = function (key) {
+    document.querySelectorAll('.mh-mnav-btn[data-mh-tab]').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-mh-tab') === key);
+    });
+  };
+
+  function updateLiveCount() {
+    const el = document.getElementById('aeLiveCount');
+    const q = document.getElementById('questionsInput');
+    if (!el || !q) return;
+    const txt = (q.innerText || q.value || '').trim();
+    el.textContent = txt ? txt.split(/\n+/).filter(Boolean).length : 0;
+  }
+
+
+  // Guaranteed unclipped 'حسابي' dropdown on BOTH desktop & mobile
+  (function fixProfileMenu() {
+    function syncMenuPosition() {
+      const menu = document.getElementById('profileDropdownMenu');
+      if (!menu) return;
+      if (menu.parentElement !== document.body) {
+        document.body.appendChild(menu);
+      }
+      if (window.innerWidth <= 1024) {
+        menu.style.position = 'fixed';
+        menu.style.top = '50%';
+        menu.style.bottom = 'auto';
+        menu.style.left = '5%';
+        menu.style.right = '5%';
+        menu.style.transform = 'translateY(-50%)';
+        menu.style.width = '90%';
+        menu.style.maxHeight = '80dvh';
+        menu.style.overflowY = 'auto';
+        menu.style.zIndex = '999999';
+      } else {
+        menu.style.position = 'fixed';
+        menu.style.top = 'auto';
+        menu.style.bottom = '20px';
+        menu.style.right = '306px';
+        menu.style.left = 'auto';
+        menu.style.transform = 'none';
+        menu.style.width = '300px';
+        menu.style.maxHeight = '80vh';
+        menu.style.overflowY = 'auto';
+        menu.style.zIndex = '999999';
+      }
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      syncMenuPosition();
+      window.addEventListener('resize', syncMenuPosition);
+      document.addEventListener('click', function (e) {
+        if (e.target.closest('.f-profile-btn')) {
+          setTimeout(syncMenuPosition, 10);
+          if (window.innerWidth <= 1024 && typeof window.mhToggleSidebar === 'function') {
+            setTimeout(() => window.mhToggleSidebar(false), 30);
+          }
+        }
+      }, true);
+    });
+  })();
+
+  window.mhSyncStudioChrome = function () {
+    const activeTab = document.querySelector('.tabs .tab-btn.active');
+    const meta = activeTab ? VIEW_META[activeTab.id] : null;
+    if (!meta) return;
+    const tEl = document.getElementById('mhActiveViewTitle');
+    const sEl = document.getElementById('mhActiveViewSub');
+    const bEl = document.getElementById('aeModeBadge');
+    const eDock = document.getElementById('mhExportDock');
+    const tLbl = document.getElementById('mhToolsLabel');
+    if (tEl) tEl.textContent = meta.title;
+    if (sEl) sEl.textContent = meta.sub;
+    if (bEl) bEl.textContent = meta.badge;
+    if (eDock) eDock.style.display = meta.showExport ? '' : 'none';
+    if (tLbl) tLbl.style.display = meta.showTools ? '' : 'none';
+    window.mhSyncMobileNav(meta.key);
+  };
+
   document.addEventListener('click', function (e) {
-    if (e.target.closest('.tabs .tab-btn')) setTimeout(syncDeckVisibility, 25);
+    if (e.target.closest('.tabs .tab-btn')) {
+      setTimeout(window.mhSyncStudioChrome, 20);
+      if (window.innerWidth <= 1024) window.mhToggleSidebar(false);
+    }
+    if (e.target.closest('.settings-dock .dock-item') && window.innerWidth <= 1024) {
+      window.mhToggleSidebar(false);
+    }
   });
+
   document.addEventListener('DOMContentLoaded', function () {
-    syncDeckVisibility();
-    const obs = new MutationObserver(syncDeckVisibility);
+    try {
+      const saved = localStorage.getItem('mh_sidebar_collapsed') === '1';
+      if (saved && window.innerWidth > 1024) window.mhToggleDesktopSidebar(true);
+      else updateToggleLabel(false);
+    } catch (e) {}
+    window.mhSyncStudioChrome();
+    updateLiveCount();
+    const q = document.getElementById('questionsInput');
+    if (q) {
+      q.addEventListener('input', updateLiveCount);
+      setInterval(updateLiveCount, 2500);
+    }
+    const obs = new MutationObserver(window.mhSyncStudioChrome);
     const tabsEl = document.querySelector('.tabs');
     if (tabsEl) obs.observe(tabsEl, { subtree: true, attributes: true, attributeFilter: ['class'] });
   });
