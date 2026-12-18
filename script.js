@@ -3249,7 +3249,7 @@ function insertCustomTable() {
    ======================================================== */
 window.runSmartOnboardingTour = function (isForced) {
     const forced = (isForced === true);
-    const TOUR_KEY = 'mh_pro_tour_done_v10';
+    const TOUR_KEY = 'mh_pro_tour_done_v11';
     if (!forced && localStorage.getItem(TOUR_KEY) === 'yes') return;
     localStorage.setItem(TOUR_KEY, 'yes');
 
@@ -3299,7 +3299,7 @@ window.runSmartOnboardingTour = function (isForced) {
     document.body.append(bg, ring, card);
 
     const ALL_STEPS = [
-        { sec: 'البداية', selector: '.mh-hero', title: 'مرحباً بك في M&H EDITOR PRO', text: 'جولة شاملة وسريعة لكل ميزة في المنصة. <b>الموقع يعمل بدون إنترنت (Offline)</b> بعد فتحه أول مرة!', sidebar: false, tab: 'questions' },
+        { sec: 'البداية', selector: '.mh-topbar', title: 'مرحباً بك في M&H EDITOR PRO', text: 'جولة شاملة وسريعة لكل ميزة في المنصة. <b>الموقع يعمل بدون إنترنت (Offline)</b> بعد فتحه أول مرة!', sidebar: false, tab: 'questions' },
         { sec: 'البداية', selector: '#mhDesktopSidebarToggle, .mh-mobile-menu-btn', title: 'فتح وقفل القائمة الجانبية', text: 'اقفل القائمة لتكبير مساحة العمل على الكمبيوتر، أو افتحها بسرعة على الموبايل.', sidebar: false },
         { sec: 'البداية', selector: '.theme-toggle', title: 'الوضع الفاتح والداكن', text: 'بدّل بين الوضع النهاري والليلي لراحة عينيك أثناء الشغل.', sidebar: false },
         { sec: 'الأدوات الذكية', selector: '.btn-ai', title: 'المساعد الذكي (AI)', text: 'يحلل ملفات PDF والصور ويولّد أسئلة وينسقها ويدرجها مباشرة.', sidebar: false },

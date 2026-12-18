@@ -25,7 +25,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&amp;family=Tajawal:wght@400;700;900&amp;family=Almarai:wght@400;700;800&amp;family=Readex+Pro:wght@400;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet"/>
 <link href="icon.png" rel="icon" type="image/png"/>
-<link href="style.css?v=10" rel="stylesheet"/>
+<link href="style.css?v=11" rel="stylesheet"/>
 <link href="./manifest.json" rel="manifest"/>
 <meta content="#6366f1" name="theme-color"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/polyfill/3.104.0/polyfill.min.js"></script>
@@ -180,21 +180,6 @@
 </header>
 <main class="mh-canvas">
 <div class="mh-canvas-inner">
-<section aria-label="لوحة القيادة" class="mh-hero">
-<div>
-<h1 class="mh-hero-title">M&amp;H EDITOR PRO</h1>
-<p class="mh-hero-sub">أنشئ الامتحانات والبابل شيت وأدِر فصولك بسرعة عالية وبدون إنترنت.</p>
-</div>
-<div class="mh-hero-right">
-<div class="mh-hero-stat">
-<i class="bx bx-layer" style="font-size:19px;color:#93c5fd;"></i>
-<div><strong id="aeLiveCount">0</strong><span>أسطر المحرر</span></div>
-</div>
-<button class="mh-tour-trigger" onclick="if (typeof runSmartOnboardingTour==='function') runSmartOnboardingTour(true);" type="button">
-<i class="bx bx-compass"></i><span>جولة تعريفية</span>
-</button>
-</div>
-</section>
 <div class="setup-container" id="setupContainer">
 
 <div class="input-section active" id="questionsTab">
@@ -241,7 +226,7 @@
 <!-- 2. قائمة العمليات الذكية -->
 <div class="f-dropdown-container">
 <button class="f-main-drop-btn tools-btn" onclick="toggleCustomDropdown('smartToolsMenu')">
-<i class="bx bx-magic-wand"></i> <span>العمليات الذكية</span>
+<i class="bx bxs-magic-wand"></i> <span>العمليات الذكية</span>
 <i class="bx bx-chevron-down arrow"></i>
 </button>
 <div class="f-glass-menu" id="smartToolsMenu" style="display: none">
@@ -1793,7 +1778,7 @@
 </div>
 </div>
 <div id="printArea"></div>
-<script src="script.js?v=10"></script>
+<script src="script.js?v=11"></script>
 <script src="main.js"></script>
 <!-- سكريبت القوائم العائمة والمراقب الذكي (Observer) -->
 <script>
@@ -2114,7 +2099,7 @@
 </div>
 <!-- 2. قسم الاقتراحات الجاهزة (الجديد) -->
 <div style="padding: 15px; background: #eff6ff; border-bottom: 1px solid #e2e8f0;">
-<button onclick="generateAISuggestions()" style="width: 100%; background: #3b82f6; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 10px; box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3); transition: 0.2s;"><i class="bx bx-magic-wand"></i> توليد تصاميم جاهزة للمادة</button>
+<button onclick="generateAISuggestions()" style="width: 100%; background: #3b82f6; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 10px; box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3); transition: 0.2s;"><i class="bx bxs-magic-wand"></i> توليد تصاميم جاهزة للمادة</button>
 <div id="aiSuggestionsGrid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;"></div>
 </div>
 <!-- 3. شات الذكاء الاصطناعي -->
