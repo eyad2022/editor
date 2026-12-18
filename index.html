@@ -25,7 +25,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&amp;family=Tajawal:wght@400;700;900&amp;family=Almarai:wght@400;700;800&amp;family=Readex+Pro:wght@400;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet"/>
 <link href="icon.png" rel="icon" type="image/png"/>
-<link href="style.css?v=9" rel="stylesheet"/>
+<link href="style.css?v=10" rel="stylesheet"/>
 <link href="./manifest.json" rel="manifest"/>
 <meta content="#6366f1" name="theme-color"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/polyfill/3.104.0/polyfill.min.js"></script>
@@ -39,31 +39,27 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
-<div aria-hidden="true" class="ae-cosmos">
-<div class="ae-orb o1"></div>
-<div class="ae-orb o2"></div>
-<div class="ae-orb o3"></div>
-</div>
+<div id="mhProfileBackdrop" onclick="document.getElementById('profileDropdownMenu').style.display='none'; this.classList.remove('open');"></div>
 <div class="mh-studio-shell" id="mhStudioShell">
 <div class="mh-shell-backdrop" id="mhSidebarBackdrop" onclick="mhToggleSidebar(false)"></div>
 <aside aria-label="التنقل الرئيسي" class="mh-sidebar" id="mhSidebar">
 <div class="mh-sidebar-brand">
 <div aria-hidden="true" class="mh-brand-mark">M&amp;H</div>
 <div class="mh-brand-copy">
-<div class="mh-brand-name">M&amp;H EMERALD <span class="mh-pro-pill">OS</span></div>
-<div class="mh-brand-tag">استوديو المعلم الذكي</div>
+<div class="mh-brand-name">M&amp;H EDITOR <span class="mh-pro-pill">PRO</span></div>
+<div class="mh-brand-tag">منصة المعلم الذكية</div>
 </div>
-<button aria-label="إخفاء القائمة" class="mh-sidebar-collapse-btn" onclick="mhToggleDesktopSidebar()" title="إخفاء القائمة" type="button">
+<button class="mh-sidebar-collapse-btn" onclick="mhToggleDesktopSidebar()" title="إخفاء القائمة" type="button">
 <i class="bx bx-chevrons-right"></i>
 </button>
-<button aria-label="إغلاق القائمة" class="mh-sidebar-close" onclick="mhToggleSidebar(false)" type="button">
+<button aria-label="إغلاق" class="mh-sidebar-close" onclick="mhToggleSidebar(false)" type="button">
 <i class="bx bx-x"></i>
 </button>
 </div>
 <div class="mh-sidebar-scroll">
 <div class="mh-side-label">الأقسام الرئيسية</div>
 <div class="tabs mh-nav-group">
-<button class="tab-btn active" id="btnTabQuestions" onclick="switchTab('questions', this)"><span class="mh-nav-ico"><i class="bx bx-layer"></i></span><span class="mh-nav-txt"><span class="mh-nav-title">بنك الأسئلة</span><span class="mh-nav-sub">هندسة وتصدير الامتحانات</span></span><span aria-hidden="true" class="mh-nav-dot"></span></button>
+<button class="tab-btn active" id="btnTabQuestions" onclick="switchTab('questions', this)"><span class="mh-nav-ico"><i class="bx bx-layer"></i></span><span class="mh-nav-txt"><span class="mh-nav-title">بنك الأسئلة</span><span class="mh-nav-sub">إنشاء وتصدير الامتحانات</span></span><span aria-hidden="true" class="mh-nav-dot"></span></button>
 <button class="tab-btn" id="btnTabClassrooms" onclick="switchTab('classrooms', this)"><span class="mh-nav-ico"><i class="bx bx-group"></i></span><span class="mh-nav-txt"><span class="mh-nav-title">الفصول والطلاب</span><span class="mh-nav-sub">الحصص والدرجات والأونلاين</span></span><span aria-hidden="true" class="mh-nav-dot"></span></button>
 <!-- <button class="tab-btn" id="btnTabBooklet" onclick="switchTab('booklet', this)">
         <i class='bx bx-book-open'></i> صانع الملازم
@@ -103,7 +99,7 @@
 <span>حسابي</span>
 <i class="bx bx-chevron-down arrow"></i>
 </button>
-<div class="f-profile-glass-menu" id="profileDropdownMenu" style="display: none">
+<div class="f-profile-glass-menu" id="profileDropdownMenu" style="display: none"><div class="mh-prof-close-row"><span class="mh-prof-close-title">تفاصيل الحساب</span><button aria-label="إغلاق" class="mh-prof-close-btn" onclick="if (typeof closeCustomDropdown==='function') closeCustomDropdown('profileDropdownMenu'); else document.getElementById('profileDropdownMenu').style.display='none'; document.getElementById('mhProfileBackdrop')?.classList.remove('open');" type="button">×</button></div>
 <div class="f-profile-header">
 <div class="f-profile-avatar-large">
 <i class="bx bx-user-circle"></i>
@@ -169,9 +165,9 @@
 </button>
 <button class="mh-desktop-sidebar-btn" id="mhDesktopSidebarToggle" onclick="mhToggleDesktopSidebar()" type="button">
 <i class="bx bx-sidebar"></i>
-<span class="mh-toggle-lbl" id="mhToggleLabel">إخفاء القائمة</span>
+<span id="mhToggleLabel">إخفاء القائمة</span>
 </button>
-<div aria-hidden="true" class="mh-topbar-divider"></div>
+<div class="mh-topbar-divider"></div>
 <div class="nav-center mh-view-meta">
 <h2 class="mh-view-title" id="mhActiveViewTitle">بنك الأسئلة الشامل</h2>
 <div class="mh-view-sub" id="mhActiveViewSub">إنشاء، تنسيق، وتصدير الامتحانات والبابل شيت</div>
@@ -184,26 +180,18 @@
 </header>
 <main class="mh-canvas">
 <div class="mh-canvas-inner">
-<section aria-label="لوحة القيادة" class="ae-hero">
-<div class="ae-hero-left">
-<div class="ae-status-row">
-<span class="ae-chip"><span class="ae-pulse-dot"></span>جاهز بدون إنترنت</span>
-<span class="ae-chip cyan" id="aeModeBadge">وضع بنك الأسئلة</span>
-</div>
-<h1 class="ae-hero-title" id="aeHeroTitle">غرفة التحكم الذكية — M&amp;H EMERALD</h1>
-<p class="ae-hero-sub" id="aeHeroSub">أنشئ الامتحانات والبابل شيت ونظم فصولك بواجهة أسرع وأكثر وضوحاً.</p>
-</div>
-<div class="ae-hero-stats">
-<div class="ae-stat-pill">
-<i class="bx bx-layer"></i>
+<section aria-label="لوحة القيادة" class="mh-hero">
 <div>
-<strong id="aeLiveCount">0</strong>
-<span>أسطر المحرر</span>
+<h1 class="mh-hero-title">M&amp;H EDITOR PRO</h1>
+<p class="mh-hero-sub">أنشئ الامتحانات والبابل شيت وأدِر فصولك بسرعة عالية وبدون إنترنت.</p>
 </div>
+<div class="mh-hero-right">
+<div class="mh-hero-stat">
+<i class="bx bx-layer" style="font-size:19px;color:#93c5fd;"></i>
+<div><strong id="aeLiveCount">0</strong><span>أسطر المحرر</span></div>
 </div>
-<button class="ae-tour-btn" onclick="if (typeof runSmartOnboardingTour==='function') runSmartOnboardingTour(true);" type="button">
-<i class="bx bx-compass"></i>
-<span>جولة سريعة</span>
+<button class="mh-tour-trigger" onclick="if (typeof runSmartOnboardingTour==='function') runSmartOnboardingTour(true);" type="button">
+<i class="bx bx-compass"></i><span>جولة تعريفية</span>
 </button>
 </div>
 </section>
@@ -736,14 +724,14 @@
 </div>
 <section aria-label="منصة التصدير والطباعة" class="mh-export-dock" id="mhExportDock">
 <div class="mh-export-head">
-<span aria-hidden="true" class="mh-export-dot"></span>
+<span class="mh-export-dot"></span>
 <span class="mh-export-kicker">منصة التصدير والإجراءات السريعة</span>
 </div>
 <div id="mhSlotActions"><div class="action-buttons" id="questionActionButtons">
-<button class="action-btn btn-pdf-student" onclick="requireVIP('export', 'student')"><span class="mh-exp-ico"><i class="bx bx-user"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">نسخة الطالب</span><span class="mh-exp-sub">PDF جاهز للطباعة بدون حل</span></span></button>
-<button class="action-btn btn-pdf-teacher" onclick="requireVIP('export', 'teacher')"><span class="mh-exp-ico"><i class="bx bx-badge-check"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">نموذج الإجابة</span><span class="mh-exp-sub">نسخة المعلم مع الحلول</span></span></button>
-<button class="action-btn btn-pdf-both" onclick="requireVIP('export', 'both')"><span class="mh-exp-ico"><i class="bx bx-copy-alt"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">تصدير المستند كاملاً</span><span class="mh-exp-sub">الطالب + نموذج الإجابة معاً</span></span></button>
-<button class="action-btn btn-pdf-multi" onclick="requireVIP('multi', null)"><span class="mh-exp-ico"><i class="bx bx-shuffle"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">نماذج متعددة</span><span class="mh-exp-sub">توليد نسخ أ / ب / ج عشوائية</span></span></button>
+<button class="action-btn btn-pdf-student" onclick="requireVIP('export', 'student')"><span class="mh-exp-ico"><i class="bx bx-user"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">نسخة الطالب</span><span class="mh-exp-sub">PDF جاهز بدون حل</span></span></button>
+<button class="action-btn btn-pdf-teacher" onclick="requireVIP('export', 'teacher')"><span class="mh-exp-ico"><i class="bx bx-badge-check"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">نموذج الإجابة</span><span class="mh-exp-sub">نسخة المعلم بالحلول</span></span></button>
+<button class="action-btn btn-pdf-both" onclick="requireVIP('export', 'both')"><span class="mh-exp-ico"><i class="bx bx-copy-alt"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">تصدير الكل</span><span class="mh-exp-sub">الطالب + الإجابة معاً</span></span></button>
+<button class="action-btn btn-pdf-multi" onclick="requireVIP('multi', null)"><span class="mh-exp-ico"><i class="bx bx-shuffle"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">نماذج متعددة</span><span class="mh-exp-sub">توليد أ / ب / ج عشوائية</span></span></button>
 <!-- زر التصحيح بالكاميرا
         <button
           class="action-btn"
@@ -753,11 +741,11 @@
           <i class="icon" style="font-size: 30px !important; background: rgba(255,255,255,0.2);">📷</i> 
           <span>تصحيح بالكاميرا</span>
         </button> -->
-<button class="action-btn btn-json-export" onclick="exportQuestionsToJSON()"><span class="mh-exp-ico"><i class="bx bx-download"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">حفظ JSON</span><span class="mh-exp-sub">نسخة احتياطية للملف</span></span></button>
+<button class="action-btn btn-json-export" onclick="exportQuestionsToJSON()"><span class="mh-exp-ico"><i class="bx bx-download"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">حفظ JSON</span><span class="mh-exp-sub">نسخة احتياطية</span></span></button>
 <input accept=".json" id="importJsonInput" onchange="importQuestionsFromJSON(event)" style="display: none" type="file"/>
-<button class="action-btn btn-json-import" onclick="document.getElementById('importJsonInput').click()"><span class="mh-exp-ico"><i class="bx bx-upload"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">استيراد JSON</span><span class="mh-exp-sub">فتح بنك أسئلة محفوظ</span></span></button>
+<button class="action-btn btn-json-import" onclick="document.getElementById('importJsonInput').click()"><span class="mh-exp-ico"><i class="bx bx-upload"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">استيراد JSON</span><span class="mh-exp-sub">فتح بنك محفوظ</span></span></button>
 </div><div class="action-buttons" id="textActionButtons" style="display: none">
-<button class="action-btn btn-pdf-general" onclick="executeExport('text')"><span class="mh-exp-ico"><i class="bx bx-printer"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">بدء عملية الطباعة</span><span class="mh-exp-sub">تصدير المستند بصيغة PDF احترافية</span></span></button>
+<button class="action-btn btn-pdf-general" onclick="executeExport('text')"><span class="mh-exp-ico"><i class="bx bx-printer"></i></span><span class="mh-exp-txt"><span class="mh-exp-title">بدء عملية الطباعة</span><span class="mh-exp-sub">تصدير PDF جاهز للطباعة</span></span></button>
 </div></div>
 </section>
 </div>
@@ -1805,7 +1793,7 @@
 </div>
 </div>
 <div id="printArea"></div>
-<script src="script.js?v=9"></script>
+<script src="script.js?v=10"></script>
 <script src="main.js"></script>
 <!-- سكريبت القوائم العائمة والمراقب الذكي (Observer) -->
 <script>
@@ -2445,33 +2433,33 @@
     });
   </script>
 
-<script id="mh-studio-ui-v6">
+<script id="mh-pro-ui-v10">
 (function () {
   const VIEW_META = {
-    btnTabQuestions: { title: 'بنك الأسئلة الشامل', badge: 'وضع بنك الأسئلة', sub: 'إنشاء، تنسيق، وتصدير الامتحانات والبابل شيت', key: 'questions', showExport: true, showTools: true },
-    btnTabClassrooms: { title: 'فصولي وطلابي', badge: 'وضع الفصول السحابية', sub: 'إدارة الفصول، الدرجات، والاختبارات الأونلاين', key: 'classrooms', showExport: false, showTools: false },
-    btnTabText: { title: 'محرر النصوص والمستندات', badge: 'وضع محرر المستندات', sub: 'كتابة المذكرات والملخصات وتنسيقها للطباعة', key: 'text', showExport: true, showTools: true }
+    btnTabQuestions: { title: 'بنك الأسئلة الشامل', sub: 'إنشاء، تنسيق، وتصدير الامتحانات والبابل شيت', key: 'questions', showExport: true, showTools: true },
+    btnTabClassrooms: { title: 'فصولي وطلابي', sub: 'إدارة الفصول، الدرجات، والاختبارات الأونلاين', key: 'classrooms', showExport: false, showTools: false },
+    btnTabText: { title: 'محرر النصوص والمستندات', sub: 'كتابة المذكرات والملخصات وتنسيقها للطباعة', key: 'text', showExport: true, showTools: true }
   };
 
-  function updateToggleLabel(isCollapsed) {
+  function updateToggleLabel(c) {
     const lbl = document.getElementById('mhToggleLabel');
-    if (lbl) lbl.textContent = isCollapsed ? 'إظهار القائمة' : 'إخفاء القائمة';
+    if (lbl) lbl.textContent = c ? 'إظهار القائمة' : 'إخفاء القائمة';
   }
 
-  window.mhToggleDesktopSidebar = function (forceCollapsed) {
+  window.mhToggleDesktopSidebar = function (force) {
     const shell = document.getElementById('mhStudioShell');
     if (!shell) return;
-    const next = (typeof forceCollapsed === 'boolean') ? forceCollapsed : !shell.classList.contains('sidebar-collapsed');
+    const next = (typeof force === 'boolean') ? force : !shell.classList.contains('sidebar-collapsed');
     shell.classList.toggle('sidebar-collapsed', next);
     updateToggleLabel(next);
     try { localStorage.setItem('mh_sidebar_collapsed', next ? '1' : '0'); } catch (e) {}
   };
 
-  window.mhToggleSidebar = function (forceOpen) {
+  window.mhToggleSidebar = function (force) {
     const sb = document.getElementById('mhSidebar');
     const bd = document.getElementById('mhSidebarBackdrop');
     if (!sb || !bd) return;
-    const open = (typeof forceOpen === 'boolean') ? forceOpen : !sb.classList.contains('open');
+    const open = (typeof force === 'boolean') ? force : !sb.classList.contains('open');
     sb.classList.toggle('open', open);
     bd.classList.toggle('open', open);
     document.body.style.overflow = (open && window.innerWidth <= 1024) ? 'hidden' : '';
@@ -2483,6 +2471,21 @@
     });
   };
 
+  function syncChrome() {
+    const active = document.querySelector('.tabs .tab-btn.active');
+    const meta = active ? VIEW_META[active.id] : null;
+    if (!meta) return;
+    const t = document.getElementById('mhActiveViewTitle');
+    const s = document.getElementById('mhActiveViewSub');
+    const e = document.getElementById('mhExportDock');
+    const l = document.getElementById('mhToolsLabel');
+    if (t) t.textContent = meta.title;
+    if (s) s.textContent = meta.sub;
+    if (e) e.style.display = meta.showExport ? '' : 'none';
+    if (l) l.style.display = meta.showTools ? '' : 'none';
+    window.mhSyncMobileNav(meta.key);
+  }
+
   function updateLiveCount() {
     const el = document.getElementById('aeLiveCount');
     const q = document.getElementById('questionsInput');
@@ -2491,73 +2494,32 @@
     el.textContent = txt ? txt.split(/\n+/).filter(Boolean).length : 0;
   }
 
+  // Teleport #profileDropdownMenu onto body + sync dimmed backdrop cleanly
+  function setupProfileModal() {
+    const menu = document.getElementById('profileDropdownMenu');
+    const backdrop = document.getElementById('mhProfileBackdrop');
+    if (!menu || !backdrop) return;
+    if (menu.parentElement !== document.body) document.body.appendChild(menu);
 
-  // Guaranteed unclipped 'حسابي' dropdown on BOTH desktop & mobile
-  (function fixProfileMenu() {
-    function syncMenuPosition() {
-      const menu = document.getElementById('profileDropdownMenu');
-      if (!menu) return;
-      if (menu.parentElement !== document.body) {
-        document.body.appendChild(menu);
+    const syncBackdrop = () => {
+      const shown = menu.style.display && menu.style.display !== 'none';
+      backdrop.classList.toggle('open', !!shown);
+    };
+    const obs = new MutationObserver(syncBackdrop);
+    obs.observe(menu, { attributes: true, attributeFilter: ['style'] });
+    syncBackdrop();
+
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.f-profile-btn')) {
+        if (window.innerWidth <= 1024) window.mhToggleSidebar(false);
+        setTimeout(syncBackdrop, 20);
       }
-      if (window.innerWidth <= 1024) {
-        menu.style.position = 'fixed';
-        menu.style.top = '50%';
-        menu.style.bottom = 'auto';
-        menu.style.left = '5%';
-        menu.style.right = '5%';
-        menu.style.transform = 'translateY(-50%)';
-        menu.style.width = '90%';
-        menu.style.maxHeight = '80dvh';
-        menu.style.overflowY = 'auto';
-        menu.style.zIndex = '999999';
-      } else {
-        menu.style.position = 'fixed';
-        menu.style.top = 'auto';
-        menu.style.bottom = '20px';
-        menu.style.right = '306px';
-        menu.style.left = 'auto';
-        menu.style.transform = 'none';
-        menu.style.width = '300px';
-        menu.style.maxHeight = '80vh';
-        menu.style.overflowY = 'auto';
-        menu.style.zIndex = '999999';
-      }
-    }
-    document.addEventListener('DOMContentLoaded', function () {
-      syncMenuPosition();
-      window.addEventListener('resize', syncMenuPosition);
-      document.addEventListener('click', function (e) {
-        if (e.target.closest('.f-profile-btn')) {
-          setTimeout(syncMenuPosition, 10);
-          if (window.innerWidth <= 1024 && typeof window.mhToggleSidebar === 'function') {
-            setTimeout(() => window.mhToggleSidebar(false), 30);
-          }
-        }
-      }, true);
     });
-  })();
-
-  window.mhSyncStudioChrome = function () {
-    const activeTab = document.querySelector('.tabs .tab-btn.active');
-    const meta = activeTab ? VIEW_META[activeTab.id] : null;
-    if (!meta) return;
-    const tEl = document.getElementById('mhActiveViewTitle');
-    const sEl = document.getElementById('mhActiveViewSub');
-    const bEl = document.getElementById('aeModeBadge');
-    const eDock = document.getElementById('mhExportDock');
-    const tLbl = document.getElementById('mhToolsLabel');
-    if (tEl) tEl.textContent = meta.title;
-    if (sEl) sEl.textContent = meta.sub;
-    if (bEl) bEl.textContent = meta.badge;
-    if (eDock) eDock.style.display = meta.showExport ? '' : 'none';
-    if (tLbl) tLbl.style.display = meta.showTools ? '' : 'none';
-    window.mhSyncMobileNav(meta.key);
-  };
+  }
 
   document.addEventListener('click', function (e) {
     if (e.target.closest('.tabs .tab-btn')) {
-      setTimeout(window.mhSyncStudioChrome, 20);
+      setTimeout(syncChrome, 20);
       if (window.innerWidth <= 1024) window.mhToggleSidebar(false);
     }
     if (e.target.closest('.settings-dock .dock-item') && window.innerWidth <= 1024) {
@@ -2566,21 +2528,18 @@
   });
 
   document.addEventListener('DOMContentLoaded', function () {
+    setupProfileModal();
     try {
-      const saved = localStorage.getItem('mh_sidebar_collapsed') === '1';
-      if (saved && window.innerWidth > 1024) window.mhToggleDesktopSidebar(true);
-      else updateToggleLabel(false);
+      if (localStorage.getItem('mh_sidebar_collapsed') === '1' && window.innerWidth > 1024) {
+        window.mhToggleDesktopSidebar(true);
+      }
     } catch (e) {}
-    window.mhSyncStudioChrome();
+    syncChrome();
     updateLiveCount();
     const q = document.getElementById('questionsInput');
-    if (q) {
-      q.addEventListener('input', updateLiveCount);
-      setInterval(updateLiveCount, 2500);
-    }
-    const obs = new MutationObserver(window.mhSyncStudioChrome);
+    if (q) q.addEventListener('input', updateLiveCount);
     const tabsEl = document.querySelector('.tabs');
-    if (tabsEl) obs.observe(tabsEl, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    if (tabsEl) new MutationObserver(syncChrome).observe(tabsEl, { subtree: true, attributes: true, attributeFilter: ['class'] });
   });
 })();
 </script>
