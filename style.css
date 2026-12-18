@@ -4475,7 +4475,6 @@ body.dark-mode .futuristic-control-bar {
   /* 3-Zone Collapsible Shell */
   .mh-studio-shell {
     position: relative;
-    z-index: 1;
     display: grid;
     grid-template-columns: var(--mh-sidebar-w) minmax(0, 1fr);
     min-height: 100vh;
@@ -4941,17 +4940,26 @@ body.dark-mode .futuristic-control-bar {
     flex-shrink: 0;
   }
   .mh-view-meta { min-width: 0; flex: 1; }
+  #mhActiveViewTitle,
+  .nav-center h2,
   .mh-view-title {
     font-size: 15.5px !important;
     font-weight: 900 !important;
-    color: var(--mh-ink) !important;
-    line-height: 1.2 !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    line-height: 1.25 !important;
     margin: 0 !important;
     background: none !important;
-    -webkit-text-fill-color: currentColor !important;
+    opacity: 1 !important;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  body.dark-mode #mhActiveViewTitle,
+  body.dark-mode .nav-center h2,
+  body.dark-mode .mh-view-title {
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
   }
   .mh-view-sub {
     font-size: 11px;
@@ -5171,10 +5179,10 @@ body.dark-mode .futuristic-control-bar {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(2, 6, 23, 0.62);
+    background: rgba(2, 6, 23, 0.58);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
-    z-index: 9998;
+    z-index: 1000;
   }
   .mh-shell-backdrop.open { display: block; }
   .mh-mobile-nav { display: none; }
@@ -5199,7 +5207,7 @@ body.dark-mode .futuristic-control-bar {
       opacity: 1 !important;
       visibility: visible !important;
       pointer-events: auto !important;
-      z-index: 9999 !important;
+      z-index: 1100 !important;
       overflow: hidden !important;
     }
     .mh-sidebar.open {
@@ -5295,6 +5303,151 @@ body.dark-mode .futuristic-control-bar {
       overflow-y: auto !important;
       z-index: 13000 !important;
     }
+  }
+
+
+  /* ==== FULL INNER-UI FUTURISTIC OVERHAUL (v5) ==== */
+  .futuristic-control-bar {
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.03), rgba(99, 102, 241, 0.04)) !important;
+    border: 1px solid var(--mh-border-strong) !important;
+    border-radius: 18px !important;
+    padding: 14px !important;
+    gap: 10px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+  }
+  body.dark-mode .futuristic-control-bar {
+    background: linear-gradient(145deg, rgba(20, 28, 49, 0.9), rgba(15, 22, 38, 0.95)) !important;
+    box-shadow: inset 0 1px 0 rgba(148, 163, 184, 0.08) !important;
+  }
+
+  /* Transform loud flat solid blue/purple pills into ultra-sleek glass command buttons */
+  .f-main-drop-btn {
+    border-radius: 14px !important;
+    padding: 11px 16px !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    border: 1px solid var(--mh-border-strong) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease !important;
+  }
+  .f-main-drop-btn:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12) !important;
+  }
+  .f-main-drop-btn.sys-btn {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+    color: #e2e8f0 !important;
+    border-color: rgba(99, 102, 241, 0.45) !important;
+    border-right: 4px solid #6366f1 !important;
+  }
+  .f-main-drop-btn.tools-btn {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%) !important;
+    color: #e0e7ff !important;
+    border-color: rgba(168, 85, 247, 0.45) !important;
+    border-right: 4px solid #a855f7 !important;
+  }
+  .f-main-drop-btn.insert-btn {
+    background: linear-gradient(135deg, #0c2432 0%, #0f172a 100%) !important;
+    color: #cffafe !important;
+    border-color: rgba(6, 182, 212, 0.45) !important;
+    border-right: 4px solid #06b6d4 !important;
+  }
+  .f-main-drop-btn i {
+    color: inherit !important;
+    opacity: 0.92 !important;
+  }
+
+  .f-undo-redo-group {
+    background: var(--mh-surface) !important;
+    border: 1px solid var(--mh-border-strong) !important;
+    border-radius: 13px !important;
+    padding: 4px !important;
+    gap: 4px !important;
+    box-shadow: var(--mh-shadow-sm) !important;
+  }
+  .f-undo-redo-group button,
+  .f-icon-btn {
+    background: var(--mh-surface-2) !important;
+    color: var(--mh-ink) !important;
+    border: 1px solid transparent !important;
+    border-radius: 10px !important;
+    width: 38px !important;
+    height: 38px !important;
+    box-shadow: none !important;
+  }
+  .f-undo-redo-group button:hover,
+  .f-icon-btn:hover {
+    background: var(--mh-accent-soft) !important;
+    color: var(--mh-accent) !important;
+    border-color: var(--mh-accent) !important;
+  }
+
+  /* Modern glass dropdown menus */
+  .f-glass-menu {
+    background: rgba(15, 23, 42, 0.96) !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 20px 48px rgba(2, 6, 23, 0.42) !important;
+    padding: 8px !important;
+  }
+  .f-glass-menu button {
+    color: #e2e8f0 !important;
+    border-radius: 10px !important;
+  }
+  .f-glass-menu button:hover {
+    background: rgba(99, 102, 241, 0.24) !important;
+    color: #fff !important;
+  }
+
+  /* Sleek Editor Toolbar & Canvas */
+  .form-group > label {
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    color: var(--mh-ink) !important;
+    margin-bottom: 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  .editor-toolbar {
+    background: var(--mh-surface-2) !important;
+    border: 1px solid var(--mh-border-strong) !important;
+    border-bottom: none !important;
+    border-radius: 15px 15px 0 0 !important;
+    padding: 10px 12px !important;
+    gap: 7px !important;
+  }
+  .editor-toolbar button,
+  .editor-toolbar select {
+    background: var(--mh-surface) !important;
+    color: var(--mh-ink) !important;
+    border: 1px solid var(--mh-border-strong) !important;
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    min-height: 36px !important;
+    box-shadow: none !important;
+    transition: all 0.15s ease !important;
+  }
+  .editor-toolbar button:hover,
+  .editor-toolbar select:hover {
+    border-color: var(--mh-accent) !important;
+    background: var(--mh-accent-soft) !important;
+    color: var(--mh-accent) !important;
+  }
+  .rich-textarea {
+    background: var(--mh-surface) !important;
+    color: var(--mh-ink) !important;
+    border: 1px solid var(--mh-border-strong) !important;
+    border-radius: 0 0 15px 15px !important;
+    padding: 16px !important;
+    min-height: 220px !important;
+    box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.03) !important;
+  }
+  .rich-textarea:focus {
+    outline: none !important;
+    border-color: var(--mh-accent) !important;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16) !important;
   }
 
   @media (max-width: 480px) {
