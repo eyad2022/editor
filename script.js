@@ -3249,280 +3249,125 @@ function insertCustomTable() {
    ======================================================== */
 window.runSmartOnboardingTour = function (isForced) {
     const forced = (isForced === true);
-    const TOUR_KEY = 'mh_pro_tour_done_v4';
-    if (!forced && localStorage.getItem(TOUR_KEY) === 'yes') {
-        return;
-    }
+    const TOUR_KEY = 'mh_pro_tour_done_v7';
+    if (!forced && localStorage.getItem(TOUR_KEY) === 'yes') return;
     localStorage.setItem(TOUR_KEY, 'yes');
 
-    // Clean any previous tour instance
     if (typeof window.forceCloseTour === 'function') {
         try { window.forceCloseTour(); } catch (e) {}
     }
 
-    if (!document.getElementById('tourDynamicStylesV4')) {
+    if (!document.getElementById('cbTourStylesV7')) {
         const style = document.createElement('style');
-        style.id = 'tourDynamicStylesV4';
+        style.id = 'cbTourStylesV7';
         style.innerHTML = `
-            .mh-tour-backdrop {
-                position: fixed;
-                inset: 0;
-                background: rgba(6, 9, 19, 0.56);
-                backdrop-filter: blur(2px);
-                -webkit-backdrop-filter: blur(2px);
-                z-index: 999990;
-                pointer-events: none;
+            .cb-tour-bg { position: fixed; inset: 0; background: rgba(7,8,12,0.58); z-index: 999990; pointer-events: none; }
+            .cb-tour-ring {
+                position: fixed; border: 2px solid #a3e635; border-radius: 10px;
+                box-shadow: 0 0 0 4px rgba(163,230,53,0.25), 0 0 24px rgba(163,230,53,0.45);
+                pointer-events: none; z-index: 999995; transition: all 0.2s ease;
             }
-            .mh-tour-ring {
-                position: fixed;
-                border: 2.5px solid #22d3ee;
-                border-radius: 14px;
-                box-shadow: 0 0 0 5px rgba(99, 102, 241, 0.30), 0 0 28px rgba(34, 211, 238, 0.55);
-                pointer-events: none;
-                z-index: 999995;
-                transition: top 0.24s cubic-bezier(.22,1,.36,1), left 0.24s cubic-bezier(.22,1,.36,1), width 0.24s cubic-bezier(.22,1,.36,1), height 0.24s cubic-bezier(.22,1,.36,1);
+            .cb-tour-card {
+                position: fixed; width: min(340px, 92vw);
+                background: #0b0d12; color: #f4f5f7;
+                border: 1px solid rgba(163,230,53,0.45); border-radius: 14px;
+                padding: 16px 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+                z-index: 999999; direction: rtl; font-family: 'Readex Pro','Cairo',sans-serif;
             }
-            .mh-tour-card {
-                position: fixed;
-                width: min(350px, 92vw);
-                background: linear-gradient(165deg, #0f172a 0%, #11182c 100%);
-                color: #f8fafc;
-                border: 1px solid rgba(129, 140, 248, 0.38);
-                border-radius: 20px;
-                padding: 18px 20px 16px;
-                box-shadow: 0 24px 60px rgba(2, 6, 23, 0.65);
-                z-index: 999999;
-                direction: rtl;
-                font-family: 'Readex Pro', 'Cairo', sans-serif;
-                transition: top 0.22s ease, left 0.22s ease;
+            .cb-tour-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+            .cb-tour-badge {
+                font-size: 10.5px; font-weight: 800; padding: 2px 9px; border-radius: 6px;
+                background: rgba(163,230,53,0.16); color: #a3e635; font-family: ui-monospace, monospace;
             }
-            .mh-tour-top {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                margin-bottom: 10px;
-                gap: 8px;
+            .cb-tour-x {
+                width: 26px; height: 26px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.16);
+                background: rgba(255,255,255,0.06); color: #fff; cursor: pointer; font-size: 15px;
             }
-            .mh-tour-badge {
-                font-size: 11px;
-                font-weight: 800;
-                padding: 3px 10px;
-                border-radius: 999px;
-                background: rgba(34, 211, 238, 0.14);
-                color: #67e8f9;
-                border: 1px solid rgba(34, 211, 238, 0.30);
+            .cb-tour-card h4 { margin: 0 0 6px; font-size: 15px; font-weight: 900; color: #fff; }
+            .cb-tour-card p { margin: 0 0 12px; font-size: 12.5px; line-height: 1.6; color: #d1d5db; }
+            .cb-tour-prog { height: 3px; background: rgba(255,255,255,0.12); border-radius: 4px; margin-bottom: 12px; overflow: hidden; }
+            .cb-tour-bar { height: 100%; background: #a3e635; transition: width 0.2s ease; }
+            .cb-tour-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+            .cb-tbtn {
+                border: none; border-radius: 7px; padding: 7px 12px; font-size: 12px;
+                font-weight: 800; font-family: inherit; cursor: pointer;
             }
-            .mh-tour-close {
-                width: 28px;
-                height: 28px;
-                border-radius: 8px;
-                border: 1px solid rgba(148, 163, 184, 0.2);
-                background: rgba(255, 255, 255, 0.06);
-                color: #cbd5e1;
-                cursor: pointer;
-                font-size: 16px;
-                line-height: 1;
-            }
-            .mh-tour-close:hover { background: rgba(244, 63, 94, 0.25); color: #fff; }
-            .mh-tour-title {
-                margin: 0 0 7px;
-                font-size: 16px;
-                font-weight: 900;
-                color: #fff;
-            }
-            .mh-tour-text {
-                margin: 0 0 14px;
-                font-size: 13px;
-                line-height: 1.65;
-                color: #cbd5e1;
-            }
-            .mh-tour-progress {
-                height: 4px;
-                border-radius: 999px;
-                background: rgba(148, 163, 184, 0.18);
-                overflow: hidden;
-                margin-bottom: 14px;
-            }
-            .mh-tour-bar {
-                height: 100%;
-                background: linear-gradient(90deg, #6366f1, #22d3ee);
-                border-radius: 999px;
-                transition: width 0.25s ease;
-            }
-            .mh-tour-actions {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 8px;
-            }
-            .mh-tour-btn {
-                border: none;
-                border-radius: 10px;
-                padding: 8px 14px;
-                font-size: 12.5px;
-                font-weight: 800;
-                font-family: inherit;
-                cursor: pointer;
-                transition: transform 0.15s ease, opacity 0.15s ease;
-            }
-            .mh-tour-btn:hover { transform: translateY(-1px); }
-            .mh-tour-btn-skip { background: transparent; color: #94a3b8; padding-inline: 8px; }
-            .mh-tour-btn-prev { background: rgba(255, 255, 255, 0.08); color: #e2e8f0; }
-            .mh-tour-btn-next {
-                background: linear-gradient(135deg, #6366f1, #06b6d4);
-                color: #fff;
-                box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
-            }
+            .cb-tbtn-skip { background: transparent; color: #9ca3af; }
+            .cb-tbtn-prev { background: rgba(255,255,255,0.1); color: #fff; }
+            .cb-tbtn-next { background: #a3e635; color: #090a0f; }
         `;
         document.head.appendChild(style);
     }
 
-    const backdrop = document.createElement('div'); backdrop.className = 'mh-tour-backdrop';
-    const ring = document.createElement('div'); ring.className = 'mh-tour-ring';
-    const card = document.createElement('div'); card.className = 'mh-tour-card';
-    document.body.appendChild(backdrop);
-    document.body.appendChild(ring);
-    document.body.appendChild(card);
+    const bg = document.createElement('div'); bg.className = 'cb-tour-bg';
+    const ring = document.createElement('div'); ring.className = 'cb-tour-ring';
+    const card = document.createElement('div'); card.className = 'cb-tour-card';
+    document.body.append(bg, ring, card);
 
     const steps = [
-        { selector: '#mhActiveViewTitle', title: 'أهلاً بك في M&H Studio 🚀', text: 'منصتك المطورة بتصميم عصري جديد! <b>الموقع يعمل بدون إنترنت (Offline)</b> بعد فتحه أول مرة. يلا نلف سريعاً على أهم المزايا.', sidebar: false, tab: 'questions' },
-        { selector: '#mhDesktopSidebarToggle, .mh-mobile-menu-btn', title: 'القائمة الجانبية الذكية 🧭', text: 'من هنا تقدر تقفل وتفتح القائمة الجانبية في أي وقت لتكبير مساحة العمل بالكامل.', sidebar: false },
-        { selector: '#btnTabQuestions', title: 'بنك الأسئلة الشامل 📝', text: 'المكان الأساسي لكتابة الأسئلة، تنسيقها، وضبط الامتحانات والبابل شيت.', sidebar: true, tab: 'questions' },
-        { selector: '#btnTabClassrooms', title: 'فصولي وطلابي 👨‍🏫', text: 'إدارة الفصول السحابية، الدرجات، الأكواد، والامتحانات الأونلاين.', sidebar: true, tab: 'questions' },
-        { selector: '#btnTabText', title: 'محرر المستندات 📄', text: 'محرر حر لكتابة المذكرات والملخصات وتنسيقها للطباعة PDF.', sidebar: true, tab: 'questions' },
-        { selector: '.mh-sidebar .settings-dock', title: 'أدوات التصميم والإخراج 🎨', text: 'التنسيق العام، الترويسة، البابل شيت المضغوط، والنماذج المتعددة كلها منظمة هنا.', sidebar: true, tab: 'questions' },
-        { selector: '.mh-sidebar-footer', title: 'حسابك ومزامنة السحابة 🔐', text: 'سجل دخولك لحفظ مستنداتك سحابياً وإدارة اشتراكك وأجهزتك.', sidebar: true, tab: 'questions' },
-        { selector: '.btn-ai', title: 'المساعد الذكي ✨', text: 'حلل PDF وصور، ولّد أسئلة، ونسقها وأدرجها بضغطة زر.', sidebar: false },
-        { selector: '.btn-vip', title: 'ترقية VIP 👑', text: 'افتح تصدير النماذج المتعددة والبابل شيت بلا حدود.', sidebar: false },
-        { selector: '.theme-toggle', title: 'الوضع الليلي والنهاري 🌙', text: 'بدّل بين الوضع الفاتح والداكن لراحة عينيك أثناء الشغل.', sidebar: false },
-        { selector: '#questionsInput', title: 'محرر الأسئلة ⚡', text: 'اكتب أسئلتك هنا وحط علامة [✓] بجانب الإجابة الصحيحة للتعرف عليها آلياً.', sidebar: false, tab: 'questions' },
-        { selector: '#questionActionButtons', title: 'منصة التصدير السريعة 🖨️', text: 'اطبع نسخة الطالب، نموذج الإجابة، النماذج المتعددة، أو احفظ واستورد ملفات JSON.', sidebar: false, tab: 'questions' }
+        { selector: '.cb-brand', title: 'M&H CARBON OS', text: 'التصميم الجديد بالكامل! <b>يعمل بدون إنترنت (Offline)</b> بعد فتحه أول مرة.' },
+        { selector: '.cb-modules', title: 'التبديل السريع بين الأقسام', text: '01 بنك الأسئلة · 02 الفصول والطلاب · 03 محرر المستندات.' },
+        { selector: '.cb-actions .nav-right', title: 'حسابك السحابي', text: 'سجّل دخولك وافتح قائمة حسابي بضغطة واحدة من الأعلى على الكمبيوتر والموبايل.' },
+        { selector: '.btn-ai', title: 'المساعد الذكي AI', text: 'توليد الأسئلة وتنسيقها وتحليل الملفات بالذكاء الاصطناعي.' },
+        { selector: '.settings-dock.cb-ribbon', title: 'شريط أدوات التصميم السريع', text: 'كل إعدادات التنسيق والترويسة والبابل شيت والنماذج في شريط أفقي مباشر.' },
+        { selector: '#questionsInput', title: 'محرر الأسئلة', text: 'اكتب أسئلتك هنا وحط [✓] جنب الإجابة الصحيحة.' },
+        { selector: '#questionActionButtons', title: 'مفاتيح التصدير والطباعة', text: 'اطبع نسخة الطالب PDF، نموذج الإجابة، النماذج المتعددة، أو احفظ واستورد JSON.' }
     ];
-
     let idx = 0;
 
     window.forceCloseTour = function () {
-        backdrop.remove();
-        ring.remove();
-        card.remove();
-        const st = document.getElementById('tourDynamicStylesV4');
-        if (st) st.remove();
-        window.removeEventListener('resize', positionCurrent);
-        if (window.innerWidth <= 1024 && typeof window.mhToggleSidebar === 'function') {
-            window.mhToggleSidebar(false);
-        }
+        bg.remove(); ring.remove(); card.remove();
+        document.getElementById('cbTourStylesV7')?.remove();
+        window.removeEventListener('resize', place);
         localStorage.setItem(TOUR_KEY, 'yes');
     };
 
-    function getVisibleTarget(selector) {
-        const parts = selector.split(',').map(s => s.trim());
-        for (const p of parts) {
-            const el = document.querySelector(p);
-            if (!el) continue;
-            const r = el.getBoundingClientRect();
-            if (r.width > 0 && r.height > 0) return el;
-        }
-        return document.querySelector(parts[0]);
+    function place() {
+        const el = document.querySelector(steps[idx].selector);
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        ring.style.top = Math.max(4, r.top - 4) + 'px';
+        ring.style.left = Math.max(4, r.left - 4) + 'px';
+        ring.style.width = Math.max(24, r.width + 8) + 'px';
+        ring.style.height = Math.max(24, r.height + 8) + 'px';
+        const cw = card.offsetWidth || 320, ch = card.offsetHeight || 190;
+        let top = r.bottom + 12;
+        if (top + ch > window.innerHeight - 12) top = Math.max(12, r.top - ch - 12);
+        if (top + ch > window.innerHeight - 12) top = Math.max(12, (window.innerHeight - ch) / 2);
+        const left = Math.max(12, Math.min(window.innerWidth - cw - 12, r.left + r.width / 2 - cw / 2));
+        card.style.top = top + 'px'; card.style.left = left + 'px';
     }
 
-    function positionCard(rect) {
-        const pad = 12;
-        const cw = card.offsetWidth || 320;
-        const ch = card.offsetHeight || 200;
-        let top = rect.bottom + 14;
-        if (top + ch > window.innerHeight - pad) {
-            top = Math.max(pad, rect.top - ch - 14);
-        }
-        if (top + ch > window.innerHeight - pad) {
-            top = Math.max(pad, (window.innerHeight - ch) / 2);
-        }
-        let left = rect.left + (rect.width / 2) - (cw / 2);
-        left = Math.max(pad, Math.min(window.innerWidth - cw - pad, left));
-        card.style.top = top + 'px';
-        card.style.left = left + 'px';
-    }
-
-    function positionCurrent() {
-        const step = steps[idx];
-        if (!step) return;
-        const target = getVisibleTarget(step.selector);
-        if (!target) {
-            ring.style.opacity = '0';
-            card.style.top = Math.max(20, (window.innerHeight - (card.offsetHeight || 220)) / 2) + 'px';
-            card.style.left = Math.max(12, (window.innerWidth - (card.offsetWidth || 320)) / 2) + 'px';
-            return;
-        }
-        const rect = target.getBoundingClientRect();
-        const p = 5;
-        ring.style.opacity = '1';
-        ring.style.top = Math.max(4, rect.top - p) + 'px';
-        ring.style.left = Math.max(4, rect.left - p) + 'px';
-        ring.style.width = Math.max(24, rect.width + p * 2) + 'px';
-        ring.style.height = Math.max(24, rect.height + p * 2) + 'px';
-        positionCard(rect);
-    }
-
-    function renderStep() {
-        const step = steps[idx];
-        if (!step) return window.forceCloseTour();
-
-        if (step.tab && typeof switchTab === 'function') {
-            const btnId = step.tab === 'questions' ? 'btnTabQuestions' : (step.tab === 'classrooms' ? 'btnTabClassrooms' : 'btnTabText');
-            const btn = document.getElementById(btnId);
-            if (btn && !btn.classList.contains('active')) switchTab(step.tab, btn);
-        }
-
-        if (window.innerWidth > 1024) {
-            if (step.sidebar && typeof window.mhToggleDesktopSidebar === 'function') window.mhToggleDesktopSidebar(false);
-        } else {
-            if (typeof window.mhToggleSidebar === 'function') window.mhToggleSidebar(!!step.sidebar);
-        }
-
+    function render() {
+        const st = steps[idx], last = idx === steps.length - 1;
         const pct = Math.round(((idx + 1) / steps.length) * 100);
-        const isLast = idx === steps.length - 1;
-
         card.innerHTML = `
-            <div class="mh-tour-top">
-                <span class="mh-tour-badge">خطوة ${idx + 1} من ${steps.length}</span>
-                <button type="button" class="mh-tour-close" id="mhTourCloseBtn" aria-label="إغلاق">×</button>
+            <div class="cb-tour-top">
+                <span class="cb-tour-badge">${idx + 1} / ${steps.length}</span>
+                <button type="button" class="cb-tour-x" id="cbTX">×</button>
             </div>
-            <h4 class="mh-tour-title">${step.title}</h4>
-            <p class="mh-tour-text">${step.text}</p>
-            <div class="mh-tour-progress"><div class="mh-tour-bar" style="width:${pct}%"></div></div>
-            <div class="mh-tour-actions">
-                <button type="button" class="mh-tour-btn mh-tour-btn-skip" id="mhTourSkipBtn">تخطي</button>
-                <div style="display:flex; gap:8px;">
-                    ${idx > 0 ? '<button type="button" class="mh-tour-btn mh-tour-btn-prev" id="mhTourPrevBtn">السابق</button>' : ''}
-                    <button type="button" class="mh-tour-btn mh-tour-btn-next" id="mhTourNextBtn">${isLast ? 'إنهاء 🚀' : 'التالي ←'}</button>
+            <h4>${st.title}</h4>
+            <p>${st.text}</p>
+            <div class="cb-tour-prog"><div class="cb-tour-bar" style="width:${pct}%"></div></div>
+            <div class="cb-tour-foot">
+                <button type="button" class="cb-tbtn cb-tbtn-skip" id="cbTSkip">تخطي</button>
+                <div style="display:flex;gap:6px;">
+                    ${idx > 0 ? '<button type="button" class="cb-tbtn cb-tbtn-prev" id="cbTPrev">السابق</button>' : ''}
+                    <button type="button" class="cb-tbtn cb-tbtn-next" id="cbTNext">${last ? 'إنهاء' : 'التالي ←'}</button>
                 </div>
-            </div>
-        `;
-
-        card.querySelector('#mhTourCloseBtn').onclick = () => window.forceCloseTour();
-        card.querySelector('#mhTourSkipBtn').onclick = () => window.forceCloseTour();
-        const prevBtn = card.querySelector('#mhTourPrevBtn');
-        if (prevBtn) prevBtn.onclick = () => { idx = Math.max(0, idx - 1); renderStep(); };
-        card.querySelector('#mhTourNextBtn').onclick = () => {
-            if (isLast) {
-                window.forceCloseTour();
-                if (typeof showToast === 'function') showToast('أهلاً بك في M&H Studio! جاهز للانطلاق 🚀', 'success');
-            } else {
-                idx++;
-                renderStep();
-            }
-        };
-
+            </div>`;
+        card.querySelector('#cbTX').onclick = window.forceCloseTour;
+        card.querySelector('#cbTSkip').onclick = window.forceCloseTour;
+        const pb = card.querySelector('#cbTPrev'); if (pb) pb.onclick = () => { idx--; render(); };
+        card.querySelector('#cbTNext').onclick = () => { if (last) window.forceCloseTour(); else { idx++; render(); } };
         setTimeout(() => {
-            const target = getVisibleTarget(step.selector);
-            if (target && target.scrollIntoView) {
-                target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-            }
-            setTimeout(positionCurrent, 280);
-        }, 180);
+            document.querySelector(st.selector)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(place, 220);
+        }, 120);
     }
 
-    window.addEventListener('resize', positionCurrent);
-    renderStep();
+    window.addEventListener('resize', place);
+    render();
 };
 
 function initTourSetup() {
