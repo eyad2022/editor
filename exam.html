@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>الامتحان المباشر - M&H Pro</title>
+  <title>الامتحان المباشر - M&amp;H Pro</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
   <link rel="icon" type="image/png" href="icon.png" />
@@ -1300,14 +1300,13 @@
 
     function buildQuestionCardHTML(q, idx) {
       const saved = studentAnswers[`q_${idx}`] || '';
-      const qText = (q.text || '').replace(/\n/g, '<br>').replace(/
-/g, '<br>');
+      const qText = (q.text || '').replace(/\r?\n/g, '<br>');
       let body = '';
 
       if (q.type === 'mcq' && Array.isArray(q.options)) {
         body = q.options.map(opt => {
           const checked = String(saved) === String(opt.l) ? 'checked' : '';
-          const escVal = String(opt.l).replace(/'/g, "\'");
+          const escVal = String(opt.l).replace(/'/g, "\\'");
           return `<label class="opt-label">
             <input type="radio" name="q_${idx}" value="${opt.l}" ${checked} onchange="recordAnswer(${idx}, '${escVal}')" />
             <span>(${opt.l}) ${opt.t}</span>
@@ -1373,8 +1372,7 @@
           return val;
         };
 
-        const qText = (item.text || '').replace(/\n/g, '<br>').replace(/
-/g, '<br>');
+        const qText = (item.text || '').replace(/\r?\n/g, '<br>');
 
         if (item.type === 'essay') {
           return `<div class="review-item essay">
