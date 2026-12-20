@@ -1351,7 +1351,12 @@ function showToast(message, type = 'success') {
     t.style.zIndex = '9999999';
     t.style.background = type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#3b82f6';
     t.innerHTML = `<span>${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span> <span>${message}</span>`;
-    document.getElementById('toastContainer').appendChild(t);
+    let _tc = document.getElementById('toastContainer');
+    if (!_tc) { _tc = document.createElement('div'); _tc.id = 'toastContainer'; document.body.appendChild(_tc); }
+    else if (_tc.parentElement !== document.body) { document.body.appendChild(_tc); }
+    _tc.style.zIndex = '2147483647';
+    t.style.pointerEvents = 'auto';
+    _tc.appendChild(t);
     setTimeout(() => {
         t.style.opacity = '1';
         t.style.transform = 'translateY(0)';
@@ -7141,7 +7146,8 @@ window.openAdminGmailBcc = async function () {
     const adminEmail = 'ayadmsd67@gmail.com';
     const bccList = emails.join(',');
     const gmailWebUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(adminEmail)}&bcc=${encodeURIComponent(bccList)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    const mailtoUrl = `mailto:${encodeURIComponent(adminEmail)}?bcc=${encodeURIComponent(bccList)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const bodyCrlf = body.replace(/\r?\n/g, '\r\n');
+    const mailtoUrl = `mailto:${encodeURIComponent(adminEmail)}?bcc=${encodeURIComponent(bccList)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyCrlf)}`;
 
     // Remove any existing preview modal
     const prev = document.getElementById('mhGmailPreviewOverlay');
