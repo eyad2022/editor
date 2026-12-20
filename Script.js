@@ -7127,34 +7127,78 @@ window.openAdminGmailBcc = async function () {
     const subject = (document.getElementById('adminMsgSubject')?.value || '').trim();
     const body = (document.getElementById('adminMsgBody')?.value || '').trim();
     if (!subject || !body) {
-        if (typeof showToast === 'function') showToast('اكتب عنوان الرسالة ونصها أولاً قبل فتح Gmail', 'error');
+        if (typeof showToast === 'function') showToast('اكتب عنوان الرسالة ونصها أولاً', 'error');
         return;
     }
     const targets = await _mhResolveAdminTargets(scope);
     if (!targets || !targets.length) return;
-    const emails = targets.map(u => u.email).filter(Boolean);
+    const emails = Array.from(new Set(targets.map(u => (u.email || '').trim().toLowerCase()).filter(Boolean)));
     if (!emails.length) {
         if (typeof showToast === 'function') showToast('لا توجد إيميلات معلمين صالحة', 'error');
         return;
     }
+
+    const adminEmail = 'ayadmsd67@gmail.com';
     const bccList = emails.join(',');
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') || window.innerWidth <= 768;
+    const gmailWebUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(adminEmail)}&bcc=${encodeURIComponent(bccList)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const mailtoUrl = `mailto:${encodeURIComponent(adminEmail)}?bcc=${encodeURIComponent(bccList)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
-    // Copy backup to clipboard silently so nothing is ever lost
-    try {
-        await navigator.clipboard.writeText(`المستلمين (BCC): ${bccList}\nالعنوان: ${subject}\n\n${body}`);
-    } catch (_) {}
+    // Remove any existing preview modal
+    const prev = document.getElementById('mhGmailPreviewOverlay');
+    if (prev) prev.remove();
 
-    if (isMobile) {
-        // Native mailto opens Gmail app directly with BCC + Subject + Body filled!
-        window.location.href = `mailto:?bcc=${encodeURIComponent(bccList)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-        if (typeof showToast === 'function') showToast(`جاري فتح تطبيق البريد لـ ${emails.length} معلم بالرسالة جاهزة`);
-    } else {
-        // Direct Gmail u/0 compose URL with tf=1 keeps BCC + Subject + Body intact
-        const url = `https://mail.google.com/mail/u/0/?view=cm&fs=1&tf=1&bcc=${encodeURIComponent(bccList)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-        window.open(url, '_blank', 'noopener');
-        if (typeof showToast === 'function') showToast(`تم فتح Gmail جاهز لـ ${emails.length} معلم (وانتسخت نسخة احتياطية للحافظة)`);
-    }
+    const ov = document.createElement('div');
+    ov.id = 'mhGmailPreviewOverlay';
+    ov.className = 'mh-bcast-overlay';
+    ov.innerHTML = `
+        <div class="mh-bcast-card" role="dialog" aria-modal="true" style="max-width:480px;">
+            <div class="mh-bcast-head" style="display:flex;justify-content:space-between;align-items:center;">
+                <span>📧 تجهيز رسالة Gmail (${emails.length} معلم)</span>
+                <button type="button" onclick="document.getElementById('mhGmailPreviewOverlay').remove()" style="background:#ef4444;color:#fff;border:none;border-radius:8px;width:28px;height:28px;font-weight:900;cursor:pointer;">×</button>
+            </div>
+            <div style="font-size:12px;color:#64748b;margin-bottom:8px;">لو Gmail فتح فاضي عندك على الموبايل أو بسبب تعدد الحسابات، انسخ أي خانة بضغطة واحدة تحت:</div>
+            <div style="display:grid;gap:8px;margin-bottom:12px;">
+                <div style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:8px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                        <b style="font-size:12px;color:#0f172a;">المستلمين (BCC - ${emails.length}):</b>
+                        <button type="button" id="mhCopyBccBtn" style="background:#2563eb;color:#fff;border:none;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;">نسخ الكل</button>
+                    </div>
+                    <div style="font-size:11px;color:#334155;direction:ltr;text-align:left;max-height:58px;overflow:auto;word-break:break-all;">${_mhEscapeHtml(emails.join(', '))}</div>
+                </div>
+                <div style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:8px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                        <b style="font-size:12px;color:#0f172a;">العنوان (Subject):</b>
+                        <button type="button" id="mhCopySubjBtn" style="background:#4f46e5;color:#fff;border:none;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;">نسخ العنوان</button>
+                    </div>
+                    <div style="font-size:12px;color:#0f172a;">${_mhEscapeHtml(subject)}</div>
+                </div>
+                <div style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:8px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                        <b style="font-size:12px;color:#0f172a;">نص الرسالة (Body):</b>
+                        <button type="button" id="mhCopyBodyBtn" style="background:#059669;color:#fff;border:none;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;">نسخ النص</button>
+                    </div>
+                    <div style="font-size:12px;color:#0f172a;max-height:90px;overflow:auto;white-space:pre-line;">${_mhEscapeHtml(body)}</div>
+                </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <a href="${gmailWebUrl}" target="_blank" rel="noopener" class="mh-bcast-btn" style="text-decoration:none;text-align:center;font-size:12.5px;background:linear-gradient(135deg,#e11d48,#f43f5e);">↗ فتح Gmail ويب</a>
+                <a href="${mailtoUrl}" class="mh-bcast-btn" style="text-decoration:none;text-align:center;font-size:12.5px;background:linear-gradient(135deg,#2563eb,#0ea5e9);">📱 فتح تطبيق Gmail</a>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(ov);
+
+    const copyText = async (txt, msg) => {
+        try { await navigator.clipboard.writeText(txt); }
+        catch (_) {
+            const ta = document.createElement('textarea');
+            ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        }
+        if (typeof showToast === 'function') showToast(msg);
+    };
+    document.getElementById('mhCopyBccBtn').onclick = () => copyText(emails.join(', '), `تم نسخ ${emails.length} إيميل!`);
+    document.getElementById('mhCopySubjBtn').onclick = () => copyText(subject, 'تم نسخ عنوان الرسالة!');
+    document.getElementById('mhCopyBodyBtn').onclick = () => copyText(body, 'تم نسخ نص الرسالة!');
 };
 
 window.showMhAnnouncement = function (msg) {
