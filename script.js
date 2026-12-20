@@ -300,6 +300,34 @@ let sessionListener = null;
 
 auth.onAuthStateChanged(async (user) => {
     if (user) {
+        // v17: Block student accounts from getting stuck inside the teacher platform
+        try {
+            const _stuCheck = await db.collection('students').doc(user.uid).get();
+            if (_stuCheck.exists) {
+                await auth.signOut().catch(() => {});
+                if (typeof showToast === 'function') {
+                    showToast('⚠️ هذا الحساب مسجّل كحساب طالب! يرجى الدخول من منصة الطالب.', 'error');
+                }
+                if (!document.getElementById('mhRoleBlockOverlay')) {
+                    const _ov = document.createElement('div');
+                    _ov.id = 'mhRoleBlockOverlay';
+                    _ov.className = 'mh-bcast-overlay';
+                    _ov.innerHTML = `
+                        <div class="mh-bcast-card" role="dialog" aria-modal="true">
+                            <div class="mh-bcast-head">🎓 هذا حساب طالب</div>
+                            <div class="mh-bcast-body">البريد الإلكتروني ده مسجّل كحساب <b>طالب</b>، ودي <b>منصة المعلم</b>.<br>اضغط تحت عشان تدخل على منصة الطالب الخاصة بيك.</div>
+                            <div style="display:flex; gap:8px;">
+                                <a href="student.html" class="mh-bcast-btn" style="text-decoration:none; text-align:center;">الدخول لمنصة الطالب</a>
+                                <button type="button" class="mh-bcast-btn" style="background:#475569;" onclick="document.getElementById('mhRoleBlockOverlay').remove()">إغلاق</button>
+                            </div>
+                        </div>
+                    `;
+                    document.body.appendChild(_ov);
+                }
+                return;
+            }
+        } catch (_roleErr) { console.warn(_roleErr); }
+
         const docRef = db.collection('users').doc(user.uid);
 
         // 🚀 حذفنا كود التفعيل التجريبي من هنا نهائياً لأنه بيعمل تعارض (Race Condition)
@@ -350,6 +378,9 @@ auth.onAuthStateChanged(async (user) => {
                 }
 
                 if (liveData.history) loadHistoryUI(liveData.history);
+                if (liveData.adminMessage && liveData.adminMessage.id && typeof window.showMhAnnouncement === 'function') {
+                    window.showMhAnnouncement(liveData.adminMessage);
+                }
 
                 if (liveData.deleted) {
                     showToast('🗑️ تم إغلاق وحذف حسابك من قبل الإدارة!', 'error');
@@ -1111,9 +1142,9 @@ window.addEventListener('DOMContentLoaded', async () => {
         adminToolsContainer.innerHTML = `
             <div class="admin-section highlight-section">
                 <h4 class="section-title"><i data-lucide="users"></i> إدارة المستخدمين وصلاحياتهم</h4>
-                <div class="form-group" style="margin-bottom: 20px;">
-                    <label style="font-size: 13px; font-weight: bold; color: #64748b; margin-bottom: 8px; display: block;">البريد الإلكتروني للمستخدم المستهدف</label>
-                    <input type="email" id="adminTargetEmail" class="premium-input" placeholder="أدخل الإيميل هنا...">
+                <div class="form-group" style="margin-bottom: 14px;">
+                    <label style="font-size: 13px; font-weight: bold; color: #64748b; margin-bottom: 6px; display: block;">البريد الإلكتروني للمستخدم المستهدف</label>
+                    <input type="email" id="adminTargetEmail" class="premium-input" placeholder="اضغط على أي حساب من القائمة تحت أو اكتب الإيميل هنا...">
                 </div>
                 <div class="admin-actions-grid">
                     <button onclick="executeAdminAction('cancel_vip')" class="btn-admin-action btn-warning">
@@ -1126,6 +1157,57 @@ window.addEventListener('DOMContentLoaded', async () => {
                         <i data-lucide="trash-2"></i> <span>تفريغ وحذف</span>
                     </button>
                 </div>
+            </div>
+
+            <div class="admin-section mh-adm-card">
+                <div class="mh-adm-head">
+                    <h4 class="section-title" style="margin:0;">👨‍🏫 دليل المعلمين المسجلين فقط <span id="adminUsersCount" class="mh-adm-badge">0</span></h4>
+                    <div class="mh-adm-head-btns">
+                        <button type="button" onclick="loadAdminUsersList()" class="mh-adm-mini-btn mh-adm-blue">🔄 تحديث القائمة</button>
+                        <button type="button" onclick="copyAllAdminEmails()" class="mh-adm-mini-btn mh-adm-slate">📑 نسخ كل الإيميلات</button>
+                    </div>
+                </div>
+                <div class="mh-adm-toolbar">
+                    <input type="text" id="adminUsersSearch" class="premium-input" placeholder="ابحث بالاسم أو الإيميل..." oninput="filterAdminUsersList()" style="flex:1; min-width:160px;">
+                    <label class="mh-adm-selectall"><input type="checkbox" id="adminSelectAllChk" onchange="toggleAllAdminUsers(this.checked)"> تحديد الكل (<span id="adminSelectedCount">0</span>)</label>
+                </div>
+                <div id="adminUsersListBox" class="mh-adm-users-list">
+                    <div class="mh-adm-empty">اضغط «تحديث القائمة» لعرض حسابات المعلمين فقط</div>
+                </div>
+            </div>
+
+            <div class="admin-section mh-adm-card">
+                <h4 class="section-title" style="margin-bottom:10px;">⏳ تمديد الاشتراك بأي عدد أيام</h4>
+                <div class="mh-adm-extend-row">
+                    <div class="form-group" style="margin:0; min-width:130px;">
+                        <label style="font-size:12px; font-weight:700; color:#64748b;">عدد الأيام</label>
+                        <input type="number" id="adminExtendDays" class="premium-input" min="1" max="3650" value="7">
+                    </div>
+                    <div class="mh-adm-extend-btns">
+                        <button type="button" onclick="extendVipDays('single')" class="mh-adm-btn mh-adm-emerald">+ للمستهدف</button>
+                        <button type="button" onclick="extendVipDays('selected')" class="mh-adm-btn mh-adm-indigo">+ للمحددين</button>
+                        <button type="button" onclick="extendVipDays('all')" class="mh-adm-btn mh-adm-amber">+ للجميع</button>
+                    </div>
+                </div>
+                <div class="mh-adm-note">يُضاف تلقائياً فوق الأيام المتبقية (أو من تاريخ اليوم لو منتهي)، ويتجاهل حسابات مدى الحياة والمحظورين والمحذوفين.</div>
+            </div>
+
+            <div class="admin-section mh-adm-card">
+                <h4 class="section-title" style="margin-bottom:10px;">✉️ إرسال رسالة / إيميل للمستخدمين</h4>
+                <div class="mh-adm-msg-grid">
+                    <select id="adminMsgScope" class="premium-input">
+                        <option value="all">إرسال إلى: جميع المعلمين فقط</option>
+                        <option value="selected">إرسال إلى: الحسابات المحددة فقط</option>
+                        <option value="single">إرسال إلى: المستخدم المستهدف فقط</option>
+                    </select>
+                    <input type="text" id="adminMsgSubject" class="premium-input" placeholder="عنوان الرسالة (مثال: تحديث جديد + 7 أيام هدية)">
+                </div>
+                <textarea id="adminMsgBody" class="premium-textarea" rows="4" placeholder="اكتب نص الرسالة أو مميزات التحديث هنا..."></textarea>
+                <div class="mh-adm-send-grid mh-adm-send-2">
+                    <button type="button" onclick="sendAdminInAppMessage()" class="mh-adm-btn mh-adm-blue-grad">📢 إشعار فوري داخل المنصة</button>
+                    <button type="button" onclick="openAdminGmailBcc()" class="mh-adm-btn mh-adm-rose-grad">↗ فتح في Gmail (BCC)</button>
+                </div>
+                <div class="mh-adm-note">الإرسال موجه لحسابات <b>المعلمين فقط</b> (يتم استبعاد حسابات الطلاب تلقائياً).</div>
             </div>
         `;
         // تفعيل أيقونات Lucide
@@ -6793,3 +6875,287 @@ function applyAISuggestion(bgUrl, pColor, sColor) {
         showToast('✨ تم تطبيق التصميم الجاهز! اسحب النصوص لتعديلها', 'success');
     }
 }
+
+
+// ===== v16 Admin Center: Users Directory, Extend VIP Days, In-App Broadcast & Email Queue =====
+window._mhAdminUsersCache = [];
+window._mhAdminSelectedIds = new Set();
+
+function _mhEscapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+}
+
+function _mhGetJoinMs(d) {
+    if (!d) return 0;
+    if (typeof d.toMillis === 'function') return d.toMillis();
+    if (typeof d.seconds === 'number') return d.seconds * 1000;
+    if (typeof d === 'number') return d;
+    const p = Date.parse(d);
+    return isNaN(p) ? 0 : p;
+}
+
+function _mhFormatVipBadge(u) {
+    if (u.deleted) return '<span class="mh-u-badge mh-u-del">محذوف</span>';
+    if (u.banned) return '<span class="mh-u-badge mh-u-ban">محظور</span>';
+    if (u.vipExpiry === 'lifetime') return '<span class="mh-u-badge mh-u-life">مدى الحياة 👑</span>';
+    if (typeof u.vipExpiry === 'number' && u.vipExpiry > Date.now()) {
+        const daysLeft = Math.max(1, Math.ceil((u.vipExpiry - Date.now()) / (24 * 60 * 60 * 1000)));
+        return `<span class="mh-u-badge mh-u-ok">نشط (${daysLeft} يوم)</span>`;
+    }
+    return '<span class="mh-u-badge mh-u-exp">منتهي / مجاني</span>';
+}
+
+window.loadAdminUsersList = async function () {
+    const box = document.getElementById('adminUsersListBox');
+    const countEl = document.getElementById('adminUsersCount');
+    if (box) box.innerHTML = '<div class="mh-adm-empty">جاري تحميل الحسابات من قاعدة البيانات...</div>';
+
+    try {
+        const user = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+        if (!user || user.email !== 'ayadmsd67@gmail.com') {
+            if (box) box.innerHTML = '<div class="mh-adm-empty">هذه الصلاحية خاصة بحساب الإدارة فقط.</div>';
+            return;
+        }
+        const [usersSnap, studentsSnap] = await Promise.all([
+            db.collection('users').get(),
+            db.collection('students').get().catch(() => ({ forEach: () => {} }))
+        ]);
+        const studentIds = new Set();
+        const studentEmails = new Set();
+        studentsSnap.forEach(sDoc => {
+            studentIds.add(sDoc.id);
+            const se = ((sDoc.data() || {}).email || '').trim().toLowerCase();
+            if (se) studentEmails.add(se);
+        });
+
+        const arr = [];
+        usersSnap.forEach(doc => {
+            const d = doc.data() || {};
+            const email = (d.email || '').trim().toLowerCase();
+            // استبعاد أي حساب طالب نهائياً من قائمة المعلمين
+            if (d.role === 'student' || studentIds.has(doc.id) || (email && studentEmails.has(email))) {
+                return;
+            }
+            arr.push({
+                id: doc.id,
+                name: d.name || 'بدون اسم',
+                email: email,
+                vipExpiry: d.vipExpiry,
+                banned: !!d.banned,
+                deleted: !!d.deleted,
+                joinMs: _mhGetJoinMs(d.joinDate || d.trialStart)
+            });
+        });
+        arr.sort((a, b) => b.joinMs - a.joinMs);
+        window._mhAdminUsersCache = arr;
+        if (countEl) countEl.textContent = arr.length;
+        window.filterAdminUsersList();
+    } catch (err) {
+        console.error(err);
+        if (box) box.innerHTML = '<div class="mh-adm-empty">تعذر قراءة قائمة الحسابات. تأكد من صلاحيات Firestore.</div>';
+        if (typeof showToast === 'function') showToast('تعذر تحميل الحسابات: تأكد من قواعد Firestore', 'error');
+    }
+};
+
+window.filterAdminUsersList = function () {
+    const box = document.getElementById('adminUsersListBox');
+    const q = (document.getElementById('adminUsersSearch')?.value || '').trim().toLowerCase();
+    const selCountEl = document.getElementById('adminSelectedCount');
+    if (!box) return;
+
+    const list = window._mhAdminUsersCache.filter(u => !q || u.name.toLowerCase().includes(q) || u.email.includes(q));
+    if (selCountEl) selCountEl.textContent = window._mhAdminSelectedIds.size;
+
+    if (!list.length) {
+        box.innerHTML = '<div class="mh-adm-empty">لا توجد حسابات مطابقة للبحث.</div>';
+        return;
+    }
+
+    box.innerHTML = list.map(u => {
+        const checked = window._mhAdminSelectedIds.has(u.id) ? 'checked' : '';
+        const safeEmail = _mhEscapeHtml(u.email);
+        const safeName = _mhEscapeHtml(u.name);
+        return `
+            <div class="mh-adm-user-row">
+                <input type="checkbox" ${checked} onchange="window._mhToggleOneAdminUser('${u.id}', this.checked)">
+                <div class="mh-adm-user-info" onclick="const inp=document.getElementById('adminTargetEmail'); if(inp){inp.value='${safeEmail}'; if(typeof showToast==='function') showToast('تم اختيار: ${safeEmail}');}">
+                    <div class="mh-adm-user-name">${safeName}</div>
+                    <div class="mh-adm-user-email">${safeEmail || 'بدون إيميل'}</div>
+                </div>
+                ${_mhFormatVipBadge(u)}
+            </div>
+        `;
+    }).join('');
+};
+
+window._mhToggleOneAdminUser = function (uid, isChecked) {
+    if (isChecked) window._mhAdminSelectedIds.add(uid);
+    else window._mhAdminSelectedIds.delete(uid);
+    const selCountEl = document.getElementById('adminSelectedCount');
+    if (selCountEl) selCountEl.textContent = window._mhAdminSelectedIds.size;
+};
+
+window.toggleAllAdminUsers = function (checkAll) {
+    const q = (document.getElementById('adminUsersSearch')?.value || '').trim().toLowerCase();
+    const visible = window._mhAdminUsersCache.filter(u => !q || u.name.toLowerCase().includes(q) || u.email.includes(q));
+    visible.forEach(u => {
+        if (checkAll && !u.deleted) window._mhAdminSelectedIds.add(u.id);
+        else window._mhAdminSelectedIds.delete(u.id);
+    });
+    window.filterAdminUsersList();
+};
+
+window.copyAllAdminEmails = async function () {
+    if (!window._mhAdminUsersCache.length) await window.loadAdminUsersList();
+    const emails = window._mhAdminUsersCache.filter(u => !u.deleted && u.email).map(u => u.email);
+    if (!emails.length) {
+        if (typeof showToast === 'function') showToast('لا توجد إيميلات للنسخ', 'error');
+        return;
+    }
+    try {
+        await navigator.clipboard.writeText(emails.join(', '));
+        if (typeof showToast === 'function') showToast(`تم نسخ ${emails.length} إيميل بنجاح!`);
+    } catch (e) {
+        prompt('انسخ الإيميلات التالية:', emails.join(', '));
+    }
+};
+
+async function _mhResolveAdminTargets(scope) {
+    if (!window._mhAdminUsersCache.length) await window.loadAdminUsersList();
+    if (scope === 'single') {
+        const targetEmail = (document.getElementById('adminTargetEmail')?.value || '').trim().toLowerCase();
+        if (!targetEmail) {
+            if (typeof showToast === 'function') showToast('اختر أو اكتب الإيميل المستهدف أولاً', 'error');
+            return null;
+        }
+        const matches = window._mhAdminUsersCache.filter(u => u.email === targetEmail);
+        if (!matches.length) {
+            if (typeof showToast === 'function') showToast('الإيميل غير موجود في قاعدة البيانات', 'error');
+            return null;
+        }
+        return matches;
+    }
+    if (scope === 'selected') {
+        const matches = window._mhAdminUsersCache.filter(u => window._mhAdminSelectedIds.has(u.id) && !u.deleted);
+        if (!matches.length) {
+            if (typeof showToast === 'function') showToast('حدّد حساباً واحداً على الأقل من القائمة', 'error');
+            return null;
+        }
+        return matches;
+    }
+    return window._mhAdminUsersCache.filter(u => !u.deleted);
+}
+
+window.extendVipDays = async function (scope) {
+    const days = parseInt(document.getElementById('adminExtendDays')?.value || '0', 10);
+    if (!days || days < 1) {
+        if (typeof showToast === 'function') showToast('أدخل عدد أيام صحيح أكبر من 0', 'error');
+        return;
+    }
+    const targets = await _mhResolveAdminTargets(scope);
+    if (!targets || !targets.length) return;
+
+    const label = scope === 'all' ? `جميع الحسابات النشطة (${targets.length})` : scope === 'selected' ? `الحسابات المحددة (${targets.length})` : targets[0].email;
+    if (!confirm(`هل أنت متأكد من إضافة ${days} يوم VIP إلى ${label}؟\n(سيتم تخطي حسابات مدى الحياة والمحظورين تلقائياً)`)) return;
+
+    const msToAdd = days * 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    let batch = db.batch();
+    let ops = 0;
+    let updated = 0;
+
+    try {
+        for (const u of targets) {
+            if (u.deleted || u.banned || u.vipExpiry === 'lifetime') continue;
+            const cur = typeof u.vipExpiry === 'number' ? u.vipExpiry : 0;
+            const newExpiry = (cur > now ? cur : now) + msToAdd;
+            batch.update(db.collection('users').doc(u.id), { vipExpiry: newExpiry });
+            ops++;
+            updated++;
+            if (ops === 450) {
+                await batch.commit();
+                batch = db.batch();
+                ops = 0;
+            }
+        }
+        if (ops > 0) await batch.commit();
+        if (typeof showToast === 'function') showToast(`✅ تم إضافة ${days} يوم لـ ${updated} حساب بنجاح!`);
+        await window.loadAdminUsersList();
+    } catch (err) {
+        console.error(err);
+        if (typeof showToast === 'function') showToast('حدث خطأ أثناء التمديد — تأكد من صلاحيات Firestore', 'error');
+    }
+};
+
+window.sendAdminInAppMessage = async function () {
+    const scope = document.getElementById('adminMsgScope')?.value || 'all';
+    const title = (document.getElementById('adminMsgSubject')?.value || '').trim();
+    const body = (document.getElementById('adminMsgBody')?.value || '').trim();
+    if (!title || !body) {
+        if (typeof showToast === 'function') showToast('اكتب عنوان الرسالة ونصها أولاً', 'error');
+        return;
+    }
+    const targets = await _mhResolveAdminTargets(scope);
+    if (!targets || !targets.length) return;
+    if (!confirm(`إرسال إشعار فوري داخل المنصة إلى ${targets.length} حساب؟`)) return;
+
+    const payload = { id: 'adm_' + Date.now(), title, body, sentAt: Date.now() };
+    let batch = db.batch();
+    let ops = 0;
+    try {
+        for (const u of targets) {
+            if (u.deleted) continue;
+            batch.update(db.collection('users').doc(u.id), { adminMessage: payload });
+            ops++;
+            if (ops === 450) {
+                await batch.commit();
+                batch = db.batch();
+                ops = 0;
+            }
+        }
+        if (ops > 0) await batch.commit();
+        if (typeof showToast === 'function') showToast(`📢 تم إرسال الإشعار الفوري لـ ${targets.length} حساب!`);
+    } catch (err) {
+        console.error(err);
+        if (typeof showToast === 'function') showToast('تعذر إرسال الإشعار — تأكد من صلاحيات Firestore', 'error');
+    }
+};
+
+
+window.openAdminGmailBcc = async function () {
+    const scope = document.getElementById('adminMsgScope')?.value || 'all';
+    const subject = (document.getElementById('adminMsgSubject')?.value || '').trim();
+    const body = (document.getElementById('adminMsgBody')?.value || '').trim();
+    const targets = await _mhResolveAdminTargets(scope);
+    if (!targets || !targets.length) return;
+    const emails = targets.map(u => u.email).filter(Boolean);
+    if (!emails.length) {
+        if (typeof showToast === 'function') showToast('لا توجد إيميلات صالحة', 'error');
+        return;
+    }
+    const url = `https://mail.google.com/mail/?view=cm&fs=1&bcc=${encodeURIComponent(emails.join(','))}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.open(url, '_blank', 'noopener');
+};
+
+window.showMhAnnouncement = function (msg) {
+    if (!msg || !msg.id) return;
+    const seenKey = 'mh_seen_adm_msg_' + msg.id;
+    if (localStorage.getItem(seenKey)) return;
+    if (document.getElementById('mhBroadcastPopupOverlay')) return;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'mhBroadcastPopupOverlay';
+    overlay.className = 'mh-bcast-overlay';
+    overlay.innerHTML = `
+        <div class="mh-bcast-card" role="dialog" aria-modal="true">
+            <div class="mh-bcast-head">📢 ${_mhEscapeHtml(msg.title || 'رسالة من إدارة المنصة')}</div>
+            <div class="mh-bcast-body">${_mhEscapeHtml(msg.body || '').replace(/\n/g, '<br>')}</div>
+            <button type="button" class="mh-bcast-btn" id="mhBroadcastAckBtn">تمام، فهمت ✓</button>
+        </div>
+    `;
+    document.body.appendChild(overlay);
+    document.getElementById('mhBroadcastAckBtn').onclick = () => {
+        localStorage.setItem(seenKey, '1');
+        overlay.remove();
+    };
+};

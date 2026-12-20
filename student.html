@@ -9,6 +9,9 @@
     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
     <link rel="icon" type="image/png" href="icon.png" />
     
+    <!-- MathJax للمعادلات العلمية والرياضية -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
     <!-- مكتبات Firebase -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
@@ -1312,10 +1315,16 @@
             messagingSenderId: "676659616653",
             appId: "1:676659616653:web:6a6e3ef338cc9a0e8bfbc4"
         };
-        if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
-        
-        const db = firebase.firestore();
-        const auth = firebase.auth(); 
+        const studentApp = firebase.apps.find(a => a.name === 'studentApp') || firebase.initializeApp(firebaseConfig, 'studentApp');
+        const db = studentApp.firestore();
+        const auth = studentApp.auth();
+        function _clearStudentStorageOnly() {
+            Object.keys(localStorage).forEach(k => {
+                if (/^(student|stu_|mh_stu_|elalfey_stu)/i.test(k)) {
+                    localStorage.removeItem(k);
+                }
+            });
+        } 
 
         db.enablePersistence({synchronizeTabs:true}).catch(function(err) { console.log('خطأ في الكاش', err); });
         
@@ -1716,18 +1725,13 @@
                     try {
                         const teacherDoc = await db.collection('users').doc(user.uid).get();
                         if (teacherDoc.exists) {
-                            document.getElementById('initialLoader').style.display = 'none'; 
+                            document.getElementById('initialLoader').style.display = 'none';
                             document.getElementById('studentDashboard').style.display = 'none';
-                            if(document.getElementById('renewalScreen')) document.getElementById('renewalScreen').style.display = 'none';
-                            
+                            if (document.getElementById('renewalScreen')) document.getElementById('renewalScreen').style.display = 'none';
                             document.getElementById('authScreen').style.display = 'flex';
-                            document.querySelector('#authScreen .auth-box').innerHTML = `
-                                <i class='bx bx-shield-quarter' style="font-size: 60px; color: #f59e0b; margin-bottom: 10px;"></i>
-                                <h2 style="margin-top: 0; color: #0f172a;">أنت في صفحة الطلاب</h2>
-                                <p style="color: #64748b; font-size: 14px; margin-bottom: 25px;">أنت مسجل دخول حالياً بحساب (معلم / إدارة). يرجى الذهاب لصفحة المعلم، أو تسجيل الخروج من هنا.</p>
-                                <button class="btn" onclick="logoutStudent()" style="background: linear-gradient(135deg, #f43f5e, #e11d48);">تسجيل خروج للعودة</button>
-                            `;
-                            return; 
+                            await auth.signOut().catch(() => {});
+                            showToast('⚠️ هذا البريد مسجّل كحساب معلم/إدارة وليس حساب طالب. يرجى تسجيل الدخول بحساب طالب أو التوجه لمنصة المعلم.', 'error');
+                            return;
                         }
 
                         const stuDoc = await db.collection('students').doc(user.uid).get();
@@ -1736,7 +1740,7 @@
                             showToast('⚠️ تم إلغاء وحذف حسابك من قبل المعلم!', 'error');
                             await user.delete().catch(e => console.warn(e));
                             auth.signOut();
-                            localStorage.clear();
+                            _clearStudentStorageOnly();
                             location.reload();
                             return;
                         }
@@ -1813,7 +1817,7 @@
                                 if (liveDevices.length > 0 && !liveDevices.includes(localStudentDeviceId)) {
                                     alert('⚠️ تم تسجيل خروجك إجبارياً لأنك قمت بفتح حسابك من جهاز آخر وتخطيت الحد الأقصى للأجهزة!');
                                     auth.signOut().then(() => {
-                                        localStorage.clear();
+                                        _clearStudentStorageOnly();
                                         location.reload();
                                     });
                                 }
@@ -2047,7 +2051,7 @@
         function logoutStudent() {
             if (subscriptionTimerInterval) clearInterval(subscriptionTimerInterval);
             auth.signOut().then(() => {
-                localStorage.clear();
+                _clearStudentStorageOnly();
                 location.reload();
             });
         }
@@ -2655,6 +2659,9 @@
                 html += `</div>`;
             });
             container.innerHTML = html;
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise([container]).catch(() => {});
+            }
             updateExamProgressPill(realQuestions.length);
         }
 
