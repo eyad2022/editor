@@ -7146,7 +7146,7 @@ window.openAdminGmailBcc = async function () {
     const adminEmail = 'ayadmsd67@gmail.com';
     const bccList = emails.join(',');
     const bodyCrlf = body.replace(/\r?\n/g, '\r\n');
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || (navigator.maxTouchPoints > 1) || window.innerWidth <= 1024;
 
     // Desktop direct compose URL (Google mobile redirects mail.google.com/?view=cm to /mail/mu/ inbox!)
     const gmailWebUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(adminEmail)}&bcc=${encodeURIComponent(bccList)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
