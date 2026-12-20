@@ -7146,87 +7146,23 @@ window.openAdminGmailBcc = async function () {
     const adminEmail = 'ayadmsd67@gmail.com';
     const bccList = emails.join(',');
     const bodyCrlf = body.replace(/\r?\n/g, '\r\n');
-    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || (navigator.maxTouchPoints > 1) || window.innerWidth <= 1024;
-
-    // Desktop direct compose URL (Google mobile redirects mail.google.com/?view=cm to /mail/mu/ inbox!)
-    const gmailWebUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(adminEmail)}&bcc=${encodeURIComponent(bccList)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     const mailtoUrl = `mailto:${encodeURIComponent(adminEmail)}?bcc=${encodeURIComponent(bccList)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyCrlf)}`;
 
-    const prev = document.getElementById('mhGmailPreviewOverlay');
-    if (prev) prev.remove();
+    // Copy backup silently just in case
+    try {
+        navigator.clipboard?.writeText(body).catch(() => {});
+    } catch (_) {}
 
-    const ov = document.createElement('div');
-    ov.id = 'mhGmailPreviewOverlay';
-    ov.className = 'mh-bcast-overlay';
-    ov.innerHTML = `
-        <div class="mh-bcast-card" role="dialog" aria-modal="true" style="max-width:480px;">
-            <div class="mh-bcast-head" style="display:flex;justify-content:space-between;align-items:center;">
-                <span>📧 تجهيز رسالة البريد (${emails.length} معلم)</span>
-                <button type="button" onclick="document.getElementById('mhGmailPreviewOverlay').remove()" style="background:#ef4444;color:#fff;border:none;border-radius:8px;width:28px;height:28px;font-weight:900;cursor:pointer;">×</button>
-            </div>
-            <div style="font-size:12px;color:#475569;margin-bottom:10px;line-height:1.6;">
-                ${isMobile
-                    ? 'على الموبايل Google بيحوّل رابط الويب لصندوق الوارد الفاضي (<code>/mail/mu/</code>)، فاستخدم <b>«فتح تطبيق البريد»</b> أو <b>«مشاركة لـ Gmail»</b> تحت:'
-                    : 'اضغط <b>«فتح Gmail ويب»</b> على الكمبيوتر أو استخدم أزرار النسخ السريعة تحت:'}
-            </div>
-            <div style="display:grid;gap:8px;margin-bottom:12px;">
-                <div style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:8px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                        <b style="font-size:12px;color:#0f172a;">المستلمين (BCC - ${emails.length}):</b>
-                        <button type="button" id="mhCopyBccBtn" style="background:#2563eb;color:#fff;border:none;border-radius:7px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;">نسخ الإيميلات</button>
-                    </div>
-                    <div style="font-size:11px;color:#334155;direction:ltr;text-align:left;max-height:54px;overflow:auto;word-break:break-all;">${_mhEscapeHtml(emails.join(', '))}</div>
-                </div>
-                <div style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:8px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                        <b style="font-size:12px;color:#0f172a;">العنوان (Subject):</b>
-                        <button type="button" id="mhCopySubjBtn" style="background:#4f46e5;color:#fff;border:none;border-radius:7px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;">نسخ العنوان</button>
-                    </div>
-                    <div style="font-size:12px;color:#0f172a;">${_mhEscapeHtml(subject)}</div>
-                </div>
-                <div style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:8px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                        <b style="font-size:12px;color:#0f172a;">نص الرسالة (Body):</b>
-                        <button type="button" id="mhCopyBodyBtn" style="background:#059669;color:#fff;border:none;border-radius:7px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;">نسخ النص</button>
-                    </div>
-                    <div style="font-size:12px;color:#0f172a;max-height:86px;overflow:auto;white-space:pre-line;">${_mhEscapeHtml(body)}</div>
-                </div>
-            </div>
-            <div style="display:grid;grid-template-columns:${isMobile ? '1fr' : '1fr 1fr'};gap:8px;">
-                ${isMobile
-                    ? `<a href="${mailtoUrl}" class="mh-bcast-btn" style="text-decoration:none;text-align:center;font-size:13px;background:linear-gradient(135deg,#2563eb,#0ea5e9);">📱 فتح تطبيق البريد بالرسالة</a>
-                       <button type="button" id="mhShareMailBtn" class="mh-bcast-btn" style="font-size:13px;background:linear-gradient(135deg,#059669,#10b981);">📤 مشاركة النص والعنوان لـ Gmail</button>`
-                    : `<a href="${gmailWebUrl}" target="_blank" rel="noopener" class="mh-bcast-btn" style="text-decoration:none;text-align:center;font-size:12.5px;background:linear-gradient(135deg,#e11d48,#f43f5e);">↗ فتح Gmail ويب (كمبيوتر)</a>
-                       <a href="${mailtoUrl}" class="mh-bcast-btn" style="text-decoration:none;text-align:center;font-size:12.5px;background:linear-gradient(135deg,#2563eb,#0ea5e9);">📧 فتح برنامج البريد</a>`
-                }
-            </div>
-        </div>
-    `;
-    document.body.appendChild(ov);
+    // Trigger native mail app (Gmail app on phone / mail app on PC) directly with ZERO web redirect
+    const a = document.createElement('a');
+    a.href = mailtoUrl;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
 
-    const copyText = async (txt, msg) => {
-        try { await navigator.clipboard.writeText(txt); }
-        catch (_) {
-            const ta = document.createElement('textarea');
-            ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-        }
-        if (typeof showToast === 'function') showToast(msg);
-    };
-    document.getElementById('mhCopyBccBtn').onclick = () => copyText(emails.join(', '), `تم نسخ ${emails.length} إيميل!`);
-    document.getElementById('mhCopySubjBtn').onclick = () => copyText(subject, 'تم نسخ عنوان الرسالة!');
-    document.getElementById('mhCopyBodyBtn').onclick = () => copyText(body, 'تم نسخ نص الرسالة!');
-
-    const shareBtn = document.getElementById('mhShareMailBtn');
-    if (shareBtn) {
-        shareBtn.onclick = async () => {
-            if (navigator.share) {
-                try {
-                    await navigator.share({ title: subject, text: body });
-                } catch (_) {}
-            } else {
-                await copyText(body, 'تم نسخ نص الرسالة — الصقها جوه Gmail');
-            }
-        };
+    if (typeof showToast === 'function') {
+        showToast(`تم فتح تطبيق البريد لـ ${emails.length} معلم بالرسالة جاهزة`);
     }
 };
 
