@@ -1351,7 +1351,12 @@ function showToast(message, type = 'success') {
     t.style.zIndex = '9999999';
     t.style.background = type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#3b82f6';
     t.innerHTML = `<span>${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span> <span>${message}</span>`;
-    document.getElementById('toastContainer').appendChild(t);
+    let _tc = document.getElementById('toastContainer');
+    if (!_tc) { _tc = document.createElement('div'); _tc.id = 'toastContainer'; document.body.appendChild(_tc); }
+    else if (_tc.parentElement !== document.body) { document.body.appendChild(_tc); }
+    _tc.style.zIndex = '2147483647';
+    t.style.pointerEvents = 'auto';
+    _tc.appendChild(t);
     setTimeout(() => {
         t.style.opacity = '1';
         t.style.transform = 'translateY(0)';
@@ -7126,15 +7131,39 @@ window.openAdminGmailBcc = async function () {
     const scope = document.getElementById('adminMsgScope')?.value || 'all';
     const subject = (document.getElementById('adminMsgSubject')?.value || '').trim();
     const body = (document.getElementById('adminMsgBody')?.value || '').trim();
-    const targets = await _mhResolveAdminTargets(scope);
-    if (!targets || !targets.length) return;
-    const emails = targets.map(u => u.email).filter(Boolean);
-    if (!emails.length) {
-        if (typeof showToast === 'function') showToast('لا توجد إيميلات صالحة', 'error');
+    if (!subject || !body) {
+        if (typeof showToast === 'function') showToast('اكتب عنوان الرسالة ونصها أولاً', 'error');
         return;
     }
-    const url = `https://mail.google.com/mail/?view=cm&fs=1&bcc=${encodeURIComponent(emails.join(','))}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.open(url, '_blank', 'noopener');
+    const targets = await _mhResolveAdminTargets(scope);
+    if (!targets || !targets.length) return;
+    const emails = Array.from(new Set(targets.map(u => (u.email || '').trim().toLowerCase()).filter(Boolean)));
+    if (!emails.length) {
+        if (typeof showToast === 'function') showToast('لا توجد إيميلات معلمين صالحة', 'error');
+        return;
+    }
+
+    const adminEmail = 'ayadmsd67@gmail.com';
+    const bccList = emails.join(',');
+    const bodyCrlf = body.replace(/\r?\n/g, '\r\n');
+    const mailtoUrl = `mailto:${encodeURIComponent(adminEmail)}?bcc=${encodeURIComponent(bccList)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyCrlf)}`;
+
+    // Copy backup silently just in case
+    try {
+        navigator.clipboard?.writeText(body).catch(() => {});
+    } catch (_) {}
+
+    // Trigger native mail app (Gmail app on phone / mail app on PC) directly with ZERO web redirect
+    const a = document.createElement('a');
+    a.href = mailtoUrl;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    if (typeof showToast === 'function') {
+        showToast(`تم فتح تطبيق البريد لـ ${emails.length} معلم بالرسالة جاهزة`);
+    }
 };
 
 window.showMhAnnouncement = function (msg) {
