@@ -5668,13 +5668,185 @@ body.dark-mode .futuristic-control-bar {
   }
 
 
-  /* ===== v19 FULL PLATFORM THEME: Futuristic Aurora Midnight (Alive, Cohesive, Zero Blur Lag) ===== */
-  :root {
+  /* ===== v20 REAL DUAL THEME: Vibrant Bright Light Mode + Sleek Aurora Dark Mode ===== */
+
+  /* ---------- ☀️ LIGHT MODE (DEFAULT — BRIGHT, FRESH, COLORFUL, NOT BLACK!) ---------- */
+  body:not(.dark-mode) {
+    --mh-bg: #dce8ff !important;
+    --mh-surface: #ffffff !important;
+    --mh-surface-2: #eef4ff !important;
+    --mh-surface-3: #d8e5ff !important;
+    --mh-ink: #0f172a !important;
+    --mh-ink-soft: #1e293b !important;
+    --mh-muted: #475569 !important;
+    --mh-line: rgba(37, 99, 235, 0.16) !important;
+    --mh-line-strong: rgba(37, 99, 235, 0.28) !important;
+    --mh-brand: #2563eb !important;
+    --mh-brand-2: #7c3aed !important;
+    --mh-grad: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #0ea5e9 100%) !important;
+    --mh-grad-soft: rgba(37, 99, 235, 0.10) !important;
+    --mh-shadow: 0 10px 28px rgba(30, 58, 138, 0.11) !important;
+
+    background-color: #dce8ff !important;
+    background-image:
+      radial-gradient(ellipse 68% 50% at 92% 4%, rgba(56, 189, 248, 0.34) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 48% at 6% 10%, rgba(167, 139, 250, 0.30) 0%, transparent 58%),
+      radial-gradient(ellipse 58% 45% at 50% 98%, rgba(96, 165, 250, 0.26) 0%, transparent 60%) !important;
+    background-attachment: fixed !important;
+    color: #0f172a !important;
+  }
+
+  /* Sidebar stays rich Royal Indigo-Navy for crisp contrast in Light Mode */
+  body:not(.dark-mode) .mh-sidebar {
+    background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%) !important;
+    border: 1px solid rgba(99, 102, 241, 0.35) !important;
+    box-shadow: 0 18px 40px rgba(30, 27, 75, 0.26) !important;
+  }
+  body:not(.dark-mode) .tabs.mh-nav-group .tab-btn.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(99, 102, 241, 0.28)) !important;
+    border-color: rgba(56, 189, 248, 0.45) !important;
+  }
+
+  /* Topbar in Light Mode: bright airy sky-indigo gradient with dark crisp title */
+  body:not(.dark-mode) .top-navbar.mh-topbar {
+    background: linear-gradient(90deg, #ffffff 0%, #e0e7ff 55%, #e0f2fe 100%) !important;
+    border: 1px solid rgba(37, 99, 235, 0.24) !important;
+    box-shadow: 0 10px 24px rgba(30, 58, 138, 0.12) !important;
+  }
+  body:not(.dark-mode) .mh-view-title,
+  body:not(.dark-mode) #mhActiveViewTitle,
+  body:not(.dark-mode) .nav-center h2 {
+    color: #0f172a !important;
+  }
+  body:not(.dark-mode) .mh-view-sub {
+    color: #475569 !important;
+  }
+  body:not(.dark-mode) .mh-desktop-sidebar-btn,
+  body:not(.dark-mode) .mh-mobile-menu-btn,
+  body:not(.dark-mode) #themeToggleBtn {
+    background: #ffffff !important;
+    color: #1e293b !important;
+    border: 1px solid rgba(37, 99, 235, 0.26) !important;
+  }
+  body:not(.dark-mode) .mh-desktop-sidebar-btn:hover,
+  body:not(.dark-mode) .mh-mobile-menu-btn:hover,
+  body:not(.dark-mode) #themeToggleBtn:hover {
+    background: #2563eb !important;
+    color: #ffffff !important;
+  }
+
+  /* Studio Cards & Control Bar in Light Mode */
+  body:not(.dark-mode) .control-bar-card,
+  body:not(.dark-mode) .editor-card,
+  body:not(.dark-mode) .mh-card,
+  body:not(.dark-mode) .container,
+  body:not(.dark-mode) .main-container,
+  body:not(.dark-mode) .tab-content .card,
+  body:not(.dark-mode) .controls-wrapper,
+  body:not(.dark-mode) .editor-wrapper,
+  body:not(.dark-mode) .editor-section,
+  body:not(.dark-mode) .panel-card {
+    background: linear-gradient(180deg, #ffffff 0%, #eff5ff 100%) !important;
+    border: 1px solid rgba(37, 99, 235, 0.20) !important;
+    box-shadow: 0 10px 26px rgba(30, 58, 138, 0.09) !important;
+    color: #0f172a !important;
+  }
+  body:not(.dark-mode) .editor-label,
+  body:not(.dark-mode) .mh-canvas label,
+  body:not(.dark-mode) .mh-canvas h3,
+  body:not(.dark-mode) .mh-canvas h4,
+  body:not(.dark-mode) .editor-section > label,
+  body:not(.dark-mode) .editor-box > label,
+  body:not(.dark-mode) .editor-box h3 {
+    color: #1e293b !important;
+  }
+
+  /* Toolbars in Light Mode */
+  body:not(.dark-mode) .word-toolbar,
+  body:not(.dark-mode) .editor-toolbar,
+  body:not(.dark-mode) .toolbar {
+    background: #e0ebff !important;
+    border: 1px solid rgba(37, 99, 235, 0.22) !important;
+    border-radius: 12px !important;
+  }
+  body:not(.dark-mode) .word-toolbar button,
+  body:not(.dark-mode) .word-toolbar select,
+  body:not(.dark-mode) .editor-toolbar button,
+  body:not(.dark-mode) .editor-toolbar select {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid rgba(37, 99, 235, 0.22) !important;
+  }
+  body:not(.dark-mode) .undo-redo-group button,
+  body:not(.dark-mode) .f-action-btn,
+  body:not(.dark-mode) .history-btn {
+    background: #ffffff !important;
+    color: #1e293b !important;
+    border: 1px solid rgba(37, 99, 235, 0.24) !important;
+  }
+
+  /* Writing areas in Light Mode */
+  body:not(.dark-mode) #questionsInput,
+  body:not(.dark-mode) #answersInput,
+  body:not(.dark-mode) #generalTextInput,
+  body:not(.dark-mode) .rich-editor,
+  body:not(.dark-mode) .editor-input {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1.5px solid rgba(37, 99, 235, 0.26) !important;
+  }
+
+  /* Floating Panels & Profile Menu in Light Mode */
+  body:not(.dark-mode) .settings-panel.floating-panel,
+  body:not(.dark-mode) .settings-panel.floating-panel .panel-header,
+  body:not(.dark-mode) .settings-panel.floating-panel .panel-body {
+    background: #f8faff !important;
+    color: #0f172a !important;
+  }
+  body:not(.dark-mode) .settings-panel.floating-panel {
+    border: 1px solid rgba(37, 99, 235, 0.28) !important;
+  }
+  body:not(.dark-mode) .settings-panel.floating-panel .panel-header h3,
+  body:not(.dark-mode) .settings-panel.floating-panel label {
+    color: #0f172a !important;
+  }
+  body:not(.dark-mode) .settings-panel.floating-panel input,
+  body:not(.dark-mode) .settings-panel.floating-panel select,
+  body:not(.dark-mode) .settings-panel.floating-panel textarea {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+  body:not(.dark-mode) .f-glass-menu {
+    background: #ffffff !important;
+    border: 1px solid rgba(37, 99, 235, 0.24) !important;
+  }
+  body:not(.dark-mode) .f-glass-menu button {
+    color: #0f172a !important;
+  }
+  body:not(.dark-mode) #profileDropdownMenu {
+    background: #ffffff !important;
+    border: 1px solid rgba(37, 99, 235, 0.26) !important;
+    color: #0f172a !important;
+  }
+  body:not(.dark-mode) #profileDropdownMenu .f-p-name { color: #0f172a !important; }
+  body:not(.dark-mode) #profileDropdownMenu .f-p-email { color: #475569 !important; }
+
+  /* Export Dock stays sleek vibrant Navy so all 6 colored buttons pop */
+  body:not(.dark-mode) .mh-export-dock {
+    background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%) !important;
+    border: 1px solid rgba(99, 102, 241, 0.34) !important;
+    box-shadow: 0 14px 32px rgba(30, 27, 75, 0.24) !important;
+  }
+
+
+  /* ---------- 🌙 DARK MODE (FULL FUTURISTIC AURORA MIDNIGHT) ---------- */
+  body.dark-mode {
     --mh-bg: #080d1a !important;
     --mh-surface: #111a2e !important;
     --mh-surface-2: #18233c !important;
     --mh-surface-3: #223052 !important;
-    --mh-sb-bg: #090f1e !important;
+    --mh-sb-bg: #070c18 !important;
     --mh-sb-bg-2: #0f172a !important;
     --mh-sb-line: rgba(129, 140, 248, 0.16) !important;
     --mh-ink: #f1f5f9 !important;
@@ -5686,12 +5858,8 @@ body.dark-mode .futuristic-control-bar {
     --mh-brand-2: #818cf8 !important;
     --mh-grad: linear-gradient(135deg, #2563eb 0%, #6366f1 55%, #0ea5e9 100%) !important;
     --mh-grad-soft: rgba(99, 102, 241, 0.16) !important;
-    --mh-shadow: 0 14px 36px rgba(2, 6, 23, 0.42) !important;
-  }
+    --mh-shadow: 0 14px 36px rgba(2, 6, 23, 0.48) !important;
 
-  /* Deep living Aurora background across the entire viewport (pure CSS radial gradients = 0 GPU lag) */
-  body,
-  body:not(.dark-mode) {
     background-color: #080d1a !important;
     background-image:
       radial-gradient(ellipse 68% 52% at 92% 6%, rgba(56, 189, 248, 0.20) 0%, transparent 62%),
@@ -5700,119 +5868,64 @@ body.dark-mode .futuristic-control-bar {
     background-attachment: fixed !important;
     color: #f1f5f9 !important;
   }
-
-  /* Floating Sidebar Island */
-  .mh-sidebar {
+  body.dark-mode .mh-sidebar {
     background: linear-gradient(180deg, #0b1328 0%, #070c18 100%) !important;
     border: 1px solid rgba(129, 140, 248, 0.26) !important;
     box-shadow: 0 20px 50px rgba(2, 6, 23, 0.58) !important;
   }
-  .tabs.mh-nav-group .tab-btn.active {
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(99, 102, 241, 0.24)) !important;
-    border-color: rgba(56, 189, 248, 0.40) !important;
-  }
-  .tabs.mh-nav-group .tab-btn.active::before {
-    background: linear-gradient(180deg, #38bdf8, #818cf8) !important;
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.65) !important;
-  }
-
-  /* Top Navbar */
-  .top-navbar.mh-topbar,
-  body:not(.dark-mode) .top-navbar.mh-topbar {
+  body.dark-mode .top-navbar.mh-topbar {
     background: linear-gradient(90deg, #0d162b 0%, #16213d 55%, #111b33 100%) !important;
     border: 1px solid rgba(129, 140, 248, 0.28) !important;
-    box-shadow: 0 12px 30px rgba(2, 6, 23, 0.45) !important;
   }
-  .mh-view-title,
-  #mhActiveViewTitle,
-  .nav-center h2 {
-    color: #f8fafc !important;
-  }
-  .mh-view-sub {
-    color: #94a3b8 !important;
-  }
-  .mh-desktop-sidebar-btn,
-  .mh-mobile-menu-btn,
-  #themeToggleBtn {
+  body.dark-mode .mh-view-title,
+  body.dark-mode #mhActiveViewTitle,
+  body.dark-mode .nav-center h2 { color: #f8fafc !important; }
+  body.dark-mode .mh-view-sub { color: #94a3b8 !important; }
+  body.dark-mode .mh-desktop-sidebar-btn,
+  body.dark-mode .mh-mobile-menu-btn,
+  body.dark-mode #themeToggleBtn {
     background: #18233c !important;
     color: #e2e8f0 !important;
     border: 1px solid rgba(129, 140, 248, 0.28) !important;
   }
-  .mh-desktop-sidebar-btn:hover,
-  .mh-mobile-menu-btn:hover,
-  #themeToggleBtn:hover {
-    background: #2563eb !important;
-    color: #ffffff !important;
-    border-color: #38bdf8 !important;
-  }
-
-  /* Main Studio Cards & Toolbars */
-  .control-bar-card,
-  body:not(.dark-mode) .control-bar-card,
-  .editor-card,
-  body:not(.dark-mode) .editor-card,
-  .mh-card,
-  body:not(.dark-mode) .mh-card,
-  .container,
-  .main-container,
-  .tab-content .card,
-  .controls-wrapper,
-  .editor-wrapper,
-  .editor-section,
-  .panel-card {
+  body.dark-mode .control-bar-card,
+  body.dark-mode .editor-card,
+  body.dark-mode .mh-card,
+  body.dark-mode .container,
+  body.dark-mode .main-container,
+  body.dark-mode .tab-content .card,
+  body.dark-mode .controls-wrapper,
+  body.dark-mode .editor-wrapper,
+  body.dark-mode .editor-section,
+  body.dark-mode .panel-card {
     background: linear-gradient(180deg, #111b33 0%, #0d1528 100%) !important;
     border: 1px solid rgba(129, 140, 248, 0.24) !important;
-    box-shadow: 0 14px 34px rgba(2, 6, 23, 0.40) !important;
     color: #f1f5f9 !important;
   }
-
-  /* Labels & Headings inside dark studio cards */
-  .editor-label,
-  .mh-canvas label,
-  .mh-canvas h3,
-  .mh-canvas h4,
-  .editor-section > label,
-  .editor-box > label,
-  .editor-box h3 {
-    color: #e2e8f0 !important;
-  }
-
-  /* Rich Editor Toolbars */
-  .word-toolbar,
-  body:not(.dark-mode) .word-toolbar,
-  .editor-toolbar,
-  .toolbar {
+  body.dark-mode .editor-label,
+  body.dark-mode .mh-canvas label,
+  body.dark-mode .mh-canvas h3,
+  body.dark-mode .mh-canvas h4,
+  body.dark-mode .editor-section > label,
+  body.dark-mode .editor-box > label,
+  body.dark-mode .editor-box h3 { color: #e2e8f0 !important; }
+  body.dark-mode .word-toolbar,
+  body.dark-mode .editor-toolbar,
+  body.dark-mode .toolbar {
     background: #18233c !important;
     border: 1px solid rgba(129, 140, 248, 0.26) !important;
-    border-radius: 12px !important;
   }
-  .word-toolbar button,
-  .word-toolbar select,
-  .editor-toolbar button,
-  .editor-toolbar select {
+  body.dark-mode .word-toolbar button,
+  body.dark-mode .word-toolbar select,
+  body.dark-mode .editor-toolbar button,
+  body.dark-mode .editor-toolbar select,
+  body.dark-mode .undo-redo-group button,
+  body.dark-mode .f-action-btn,
+  body.dark-mode .history-btn {
     background: #0f172a !important;
     color: #e2e8f0 !important;
     border: 1px solid rgba(148, 163, 184, 0.24) !important;
   }
-  .word-toolbar button:hover,
-  .editor-toolbar button:hover {
-    background: #2563eb !important;
-    color: #ffffff !important;
-    border-color: #38bdf8 !important;
-  }
-
-  /* Actual A4-like writing boxes: crisp clean paper with subtle electric border so exams look exact as printed! */
-  body:not(.dark-mode) #questionsInput,
-  body:not(.dark-mode) #answersInput,
-  body:not(.dark-mode) #generalTextInput,
-  body:not(.dark-mode) .rich-editor,
-  body:not(.dark-mode) .editor-input {
-    background: #f8fbff !important;
-    color: #0f172a !important;
-    border: 1.5px solid rgba(56, 189, 248, 0.38) !important;
-    box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.06) !important;
-  }
-  /* When user enables Dark Mode, even the writing boxes become deep Obsidian Slate */
   body.dark-mode #questionsInput,
   body.dark-mode #answersInput,
   body.dark-mode #generalTextInput,
@@ -5822,102 +5935,46 @@ body.dark-mode .futuristic-control-bar {
     color: #f1f5f9 !important;
     border: 1.5px solid rgba(129, 140, 248, 0.35) !important;
   }
-
-  /* Undo / Redo mini buttons */
-  .undo-redo-group button,
-  .f-action-btn,
-  .history-btn {
-    background: #18233c !important;
-    color: #e2e8f0 !important;
-    border: 1px solid rgba(129, 140, 248, 0.28) !important;
-  }
-  .undo-redo-group button:hover,
-  .f-action-btn:hover,
-  .history-btn:hover {
-    background: #2563eb !important;
-    color: #fff !important;
-  }
-
-  /* Control Bar Dropdown Menus */
-  .f-glass-menu {
-    background: #111b33 !important;
-    border: 1px solid rgba(129, 140, 248, 0.32) !important;
-    box-shadow: 0 20px 50px rgba(2, 6, 23, 0.60) !important;
-  }
-  .f-glass-menu button {
-    color: #e2e8f0 !important;
-  }
-  .f-glass-menu button:hover {
-    background: rgba(56, 189, 248, 0.16) !important;
-    color: #38bdf8 !important;
-  }
-
-  /* Floating Settings Panels */
-  .settings-panel.floating-panel,
-  .settings-panel.floating-panel .panel-header,
-  .settings-panel.floating-panel .panel-body {
+  body.dark-mode .settings-panel.floating-panel,
+  body.dark-mode .settings-panel.floating-panel .panel-header,
+  body.dark-mode .settings-panel.floating-panel .panel-body {
     background: #111b33 !important;
     color: #f1f5f9 !important;
   }
-  .settings-panel.floating-panel {
-    border: 1px solid rgba(129, 140, 248, 0.36) !important;
-    box-shadow: 0 26px 64px rgba(2, 6, 23, 0.65) !important;
-  }
-  .settings-panel.floating-panel .panel-header {
-    border-bottom: 1px solid rgba(129, 140, 248, 0.20) !important;
-  }
-  .settings-panel.floating-panel .panel-header h3 {
-    color: #f8fafc !important;
-  }
-  .settings-panel.floating-panel label {
-    color: #cbd5e1 !important;
-  }
-  .settings-panel.floating-panel input,
-  .settings-panel.floating-panel select,
-  .settings-panel.floating-panel textarea {
+  body.dark-mode .settings-panel.floating-panel { border: 1px solid rgba(129, 140, 248, 0.36) !important; }
+  body.dark-mode .settings-panel.floating-panel .panel-header h3,
+  body.dark-mode .settings-panel.floating-panel label { color: #f8fafc !important; }
+  body.dark-mode .settings-panel.floating-panel input,
+  body.dark-mode .settings-panel.floating-panel select,
+  body.dark-mode .settings-panel.floating-panel textarea {
     background: #090f1e !important;
     color: #f8fafc !important;
     border: 1px solid rgba(148, 163, 184, 0.28) !important;
   }
-
-  /* Export Dock matches the futuristic Aurora shell */
-  .mh-export-dock {
-    background: linear-gradient(135deg, #0b1328 0%, #16213d 100%) !important;
-    border: 1px solid rgba(129, 140, 248, 0.30) !important;
-    box-shadow: 0 18px 40px rgba(2, 6, 23, 0.50) !important;
+  body.dark-mode .f-glass-menu {
+    background: #111b33 !important;
+    border: 1px solid rgba(129, 140, 248, 0.32) !important;
   }
-  .mh-export-dot {
-    background: #38bdf8 !important;
-    box-shadow: 0 0 10px rgba(56, 189, 248, 0.75) !important;
-  }
-
-  /* Profile Dropdown Modal */
-  #profileDropdownMenu {
+  body.dark-mode .f-glass-menu button { color: #e2e8f0 !important; }
+  body.dark-mode #profileDropdownMenu {
     background: #111b33 !important;
     border: 1px solid rgba(129, 140, 248, 0.34) !important;
     color: #f1f5f9 !important;
-    box-shadow: 0 28px 70px rgba(2, 6, 23, 0.68) !important;
   }
-  #profileDropdownMenu .mh-prof-close-title,
-  #profileDropdownMenu .f-p-email {
-    color: #94a3b8 !important;
+  body.dark-mode #profileDropdownMenu .f-p-name { color: #f8fafc !important; }
+  body.dark-mode #profileDropdownMenu .f-p-email { color: #94a3b8 !important; }
+  body.dark-mode .mh-export-dock {
+    background: linear-gradient(135deg, #0b1328 0%, #16213d 100%) !important;
+    border: 1px solid rgba(129, 140, 248, 0.30) !important;
   }
-  #profileDropdownMenu .f-p-name {
-    color: #f8fafc !important;
-  }
-
-  /* Mobile Bottom Navigation */
   @media (max-width: 1024px) {
-    .mh-mobile-nav {
-      background: #0b1328 !important;
-      border: 1px solid rgba(129, 140, 248, 0.28) !important;
-      box-shadow: 0 14px 36px rgba(2, 6, 23, 0.62) !important;
+    body:not(.dark-mode) .mh-mobile-nav {
+      background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%) !important;
+      border: 1px solid rgba(99, 102, 241, 0.35) !important;
     }
-    .mh-mnav-btn.active {
-      background: linear-gradient(135deg, #2563eb 0%, #6366f1 100%) !important;
-      color: #ffffff !important;
-      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.45) !important;
+    body.dark-mode .mh-mobile-nav {
+      background: #070c18 !important;
+      border: 1px solid rgba(129, 140, 248, 0.28) !important;
     }
   }
-
 }
