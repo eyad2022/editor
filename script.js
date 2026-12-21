@@ -338,7 +338,13 @@ auth.onAuthStateChanged(async (user) => {
         sessionListener = docRef.onSnapshot((snap) => {
             if (snap.exists) {
                 let liveData = snap.data();
-                let devices = liveData.devices || [];
+                let rawDevices = Array.isArray(liveData.devices) ? liveData.devices : [];
+                let devices = [...new Set(rawDevices.filter(d => typeof d === 'string' && d.trim() !== ''))];
+
+                // تنظيف أي قيم مكررة أو فارغة في قاعدة البيانات تلقائياً
+                if (devices.length !== rawDevices.length) {
+                    docRef.update({ devices: devices }).catch(() => {});
+                }
 
                 // === التحقق من عدد الأجهزة (3 أجهزة كحد أقصى) ===
                 if (!devices.includes(localDeviceId)) {
@@ -353,7 +359,7 @@ auth.onAuthStateChanged(async (user) => {
                         }
                     } else {
                         devices.push(localDeviceId);
-                        docRef.update({ devices: devices });
+                        docRef.update({ devices: firebase.firestore.FieldValue.arrayUnion(localDeviceId) });
                     }
                 }
 
@@ -771,11 +777,15 @@ async function handleLogoutCloud() {
 
         const user = auth.currentUser;
         if (user) {
-            // إزالة بصمة الجهاز من السحابة بهدوء
-            const docRef = db.collection('users').doc(user.uid);
-            await docRef.update({
-                devices: firebase.firestore.FieldValue.arrayRemove(localDeviceId)
-            });
+            // إزالة بصمة الجهاز من السحابة بشكل آمن قبل تسجيل الخروج
+            try {
+                const docRef = db.collection('users').doc(user.uid);
+                await docRef.update({
+                    devices: firebase.firestore.FieldValue.arrayRemove(localDeviceId)
+                });
+            } catch (removeErr) {
+                console.warn("Device remove warning:", removeErr);
+            }
         }
 
         // 2. مسح جميع الصلاحيات من المتصفح
@@ -1141,20 +1151,20 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (adminToolsContainer) {
         adminToolsContainer.innerHTML = `
             <div class="admin-section highlight-section">
-                <h4 class="section-title"><i data-lucide="users"></i> إدارة المستخدمين وصلاحياتهم</h4>
+                <h4 class="section-title"><i class="bx bx-group"></i> إدارة المستخدمين وصلاحياتهم</h4>
                 <div class="form-group" style="margin-bottom: 14px;">
                     <label style="font-size: 13px; font-weight: bold; color: #64748b; margin-bottom: 6px; display: block;">البريد الإلكتروني للمستخدم المستهدف</label>
                     <input type="email" id="adminTargetEmail" class="premium-input" placeholder="اضغط على أي حساب من القائمة تحت أو اكتب الإيميل هنا...">
                 </div>
                 <div class="admin-actions-grid">
                     <button onclick="executeAdminAction('cancel_vip')" class="btn-admin-action btn-warning">
-                        <i data-lucide="user-minus"></i> <span>إلغاء الـ VIP</span>
+                        <i class="bx bx-user-minus"></i> <span>إلغاء الـ VIP</span>
                     </button>
                     <button onclick="executeAdminAction('ban_user')" class="btn-admin-action btn-dark">
-                        <i data-lucide="ban"></i> <span>حظر الحساب</span>
+                        <i class="bx bx-block"></i> <span>حظر الحساب</span>
                     </button>
                     <button onclick="executeAdminAction('delete_user')" class="btn-admin-action btn-danger">
-                        <i data-lucide="trash-2"></i> <span>تفريغ وحذف</span>
+                        <i class="bx bx-trash"></i> <span>تفريغ وحذف</span>
                     </button>
                 </div>
             </div>
@@ -3991,10 +4001,21 @@ firebase.auth().onAuthStateChanged((user) => {
 });
 // --- دوال التحكم في حساب المستخدم للواجهة الجديدة ---
 
-function logoutUser() {
-    firebase.auth().signOut().then(() => {
-        window.location.reload();
-    });
+async function logoutUser() {
+    if (typeof handleLogoutCloud === 'function') {
+        await handleLogoutCloud();
+        return;
+    }
+    try {
+        const user = firebase.auth().currentUser;
+        if (user && typeof db !== 'undefined' && typeof localDeviceId !== 'undefined') {
+            await db.collection('users').doc(user.uid).update({
+                devices: firebase.firestore.FieldValue.arrayRemove(localDeviceId)
+            }).catch(() => {});
+        }
+    } catch (e) {}
+    await firebase.auth().signOut();
+    window.location.reload();
 }
 
 function changePassword() {
@@ -4859,7 +4880,7 @@ function uploadMaterialToClass(type) {
     ` : '';
 
     const modalHtml = `
-    <div id="modernUploadModal" class="custom-modal" style="display:flex; z-index: 9999999; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.8); justify-content: center; align-items: center; backdrop-filter: blur(5px);">
+    <div id="modernUploadModal" class="custom-modal" style="display:flex; z-index: 9999999; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.8); justify-content: center; align-items: center;">
         <div class="modal-content" style="width: 90%; max-width: 450px; background: #fff; padding: 25px; border-radius: 16px; text-align: right; box-shadow: 0 20px 50px rgba(0,0,0,0.3); border-top: 5px solid #3b82f6;">
             <h3 style="margin-top: 0; color: #1e293b; display: flex; align-items: center; gap: 8px;"><i class='bx ${icon}' style="font-size: 24px; color: #3b82f6;"></i> إضافة ${typeName}</h3>
             
@@ -5679,7 +5700,7 @@ function openExamQRPopup(examCode, examTitle) {
 
     const directUrl = buildDirectExamUrl(examCode);
     const popupHtml = `
-    <div id="quickQrPopup" class="custom-modal" style="display:flex; z-index: 10000000; position: fixed; inset: 0; background: rgba(15,23,42,0.85); justify-content: center; align-items: center; backdrop-filter: blur(6px);">
+    <div id="quickQrPopup" class="custom-modal" style="display:flex; z-index: 10000000; position: fixed; inset: 0; background: rgba(15,23,42,0.85); justify-content: center; align-items: center;">
         <div class="modal-content" style="max-width: 420px; width: 92%; text-align: center; background: #fff; padding: 28px; border-radius: 20px; border-top: 6px solid #8b5cf6;">
             <h3 style="margin: 0 0 6px 0; color: #1e293b;">${examTitle}</h3>
             <p style="margin: 0 0 18px 0; color: #64748b; font-size: 13px;">كود الامتحان: <strong style="color:#8b5cf6; font-family:monospace;">${examCode}</strong></p>
@@ -5794,7 +5815,7 @@ async function openExamStudentCodesPopup(examCode, examTitle) {
 
     const safeTitle = String(examTitle || examCode).replace(/"/g, '&quot;');
     const popupHtml = `
-    <div id="studentCodesPopup" class="custom-modal" style="display:flex; z-index: 10000001; position: fixed; inset: 0; background: rgba(15,23,42,0.85); justify-content: center; align-items: center; backdrop-filter: blur(6px); padding: 14px;">
+    <div id="studentCodesPopup" class="custom-modal" style="display:flex; z-index: 10000001; position: fixed; inset: 0; background: rgba(15,23,42,0.85); justify-content: center; align-items: center; padding: 14px;">
         <div class="modal-content" style="max-width: 720px; width: 100%; max-height: 90vh; overflow-y: auto; text-align: right; background: #fff; padding: 24px; border-radius: 20px; border-top: 6px solid #7c3aed;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px;">
                 <div>
@@ -5959,7 +5980,7 @@ async function openExamResultsPopup(examCode, examTitle) {
 
     const safeTitle = String(examTitle || examCode).replace(/"/g, '&quot;');
     const popupHtml = `
-    <div id="qrResultsPopup" class="custom-modal" style="display:flex; z-index: 10000002; position: fixed; inset: 0; background: rgba(15,23,42,0.85); justify-content: center; align-items: center; backdrop-filter: blur(6px); padding: 14px;">
+    <div id="qrResultsPopup" class="custom-modal" style="display:flex; z-index: 10000002; position: fixed; inset: 0; background: rgba(15,23,42,0.85); justify-content: center; align-items: center; padding: 14px;">
         <div class="modal-content" style="max-width: 780px; width: 100%; max-height: 90vh; overflow-y: auto; text-align: right; background: #fff; padding: 24px; border-radius: 20px; border-top: 6px solid #10b981;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px;">
                 <div>
@@ -6105,7 +6126,7 @@ window.teacherExamsCache = null;
 // 2. بناء النافذة المنبثقة آلياً عند تحميل الصفحة
 window.addEventListener('DOMContentLoaded', () => {
     const modalHtml = `
-    <div id="manageExamsModal" class="custom-modal" style="display:none; z-index: 999999; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); justify-content: center; align-items: center; backdrop-filter: blur(5px);">
+    <div id="manageExamsModal" class="custom-modal" style="display:none; z-index: 999999; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); justify-content: center; align-items: center;">
         <div class="modal-content" style="max-width: 850px; width: 95%; max-height: 90vh; text-align: right; background: var(--ui-container); border: 1px solid var(--ui-border); padding: 25px; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); display: flex; flex-direction: column;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #3b82f6; padding-bottom: 15px; margin-bottom: 20px; flex-shrink: 0;">
                 <h2 style="margin: 0; color: #3b82f6; display: flex; align-items: center; gap: 8px;"><i class='bx bx-server'></i> إدارة الامتحانات المنشورة</h2>
@@ -7188,3 +7209,12 @@ window.showMhAnnouncement = function (msg) {
         overlay.remove();
     };
 };
+
+// إظهار/إخفاء كلمة المرور داخل نافذة تغيير الباسورد
+function togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const isPassword = input.type === 'password';
+    input.type = isPassword ? 'text' : 'password';
+    if (btn) btn.textContent = isPassword ? '🙈' : '👁️';
+}
