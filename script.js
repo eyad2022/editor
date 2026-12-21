@@ -1518,15 +1518,18 @@ function syncTextToDatabase() {
 
         aLines.forEach(line => {
             let cleanLine = line.replace(/<[^>]+>/g, '').trim();
-            if (cleanLine.includes('الاختيار من متعدد')) currentAnsSection = 'mcq';
-            else if (cleanLine.includes('الصواب والخطأ')) currentAnsSection = 'tf_inline';
-            else if (cleanLine.includes('المقالي')) currentAnsSection = 'essay';
+            if (cleanLine.includes('الاختيار من متعدد')) { currentAnsSection = 'mcq'; currentAnsNum = null; }
+            else if (cleanLine.includes('الصواب والخطأ')) { currentAnsSection = 'tf_inline'; currentAnsNum = null; }
+            else if (cleanLine.includes('المقالي')) { currentAnsSection = 'essay'; currentAnsNum = null; }
 
             let m = cleanLine.match(/^(\d+)\s*[\.\-\)]\s*(.+)/);
             if (m) {
-                currentAnsNum = m[1];
-                ansMap[currentAnsSection][currentAnsNum] = m[2].trim();
-            } else if (currentAnsNum && cleanLine && !cleanLine.match(/^--/) && !cleanLine.match(/^مفتاح/)) {
+                let val = (m[2] || '').trim();
+                if (val && val !== 'undefined') {
+                    currentAnsNum = m[1];
+                    ansMap[currentAnsSection][currentAnsNum] = val;
+                }
+            } else if (currentAnsNum && cleanLine && cleanLine !== 'undefined' && !cleanLine.match(/^--/) && !cleanLine.match(/^مفتاح/) && ansMap[currentAnsSection][currentAnsNum] !== undefined) {
                 ansMap[currentAnsSection][currentAnsNum] += '\n' + cleanLine;
             }
         });
@@ -1724,7 +1727,7 @@ function smartFormatAndClean(skipSync = false) {
             aT += `<div class='ans-key-heading'><br><strong style="color:var(--primary-color);">-- ${typeName} --</strong><br></div>`;
         }
 
-        if (q.ans) {
+        if (q.ans && String(q.ans).trim() !== 'undefined') {
             if (q.type === 'essay') {
                 aT += `<strong>${n}-</strong> ${q.ans.replace(/\n/g, '<br>')}<br>`;
             } else {
@@ -7209,7 +7212,6 @@ window.showMhAnnouncement = function (msg) {
         overlay.remove();
     };
 };
-
 // إظهار/إخفاء كلمة المرور داخل نافذة تغيير الباسورد
 function togglePasswordVisibility(inputId, btn) {
     const input = document.getElementById(inputId);
