@@ -1857,10 +1857,8 @@ body.dark-mode .f-history-item.active {
         break-inside: avoid !important;
         display: block !important;
         width: 100% !important;
-        padding: 6px 12px !important;
-        /* تقليل الحشو الداخلي */
-        margin-bottom: 8px !important;
-        /* تقليل المسافة بين كل سؤال والذي يليه من 25 إلى 8 */
+        padding: 4px 10px;
+        margin-bottom: 8px;
         clear: both !important;
         border-width: 1px !important;
         border-right-width: 4px !important;
@@ -1868,7 +1866,7 @@ body.dark-mode .f-history-item.active {
 
     .content-card.mode-text {
         padding: 0 !important;
-        margin-bottom: 8px !important;
+        margin-bottom: 8px;
         border: none !important;
         box-shadow: none !important;
     }
@@ -1887,8 +1885,7 @@ body.dark-mode .f-history-item.active {
         flex-direction: row !important;
         flex-wrap: wrap !important;
         justify-content: flex-start !important;
-        gap: 6px 15px !important;
-        /* تقليل الفراغ الطولي لـ 6 بيكسل */
+        gap: 6px 15px;
         width: 100% !important;
     }
 
@@ -1900,7 +1897,7 @@ body.dark-mode .f-history-item.active {
         print-color-adjust: exact !important;
         border: none !important;
         background: transparent !important;
-        padding: 4px 6px !important;
+        padding: 1px 6px;
         margin: 0 !important;
         white-space: normal !important;
         text-align: start !important;
@@ -1916,7 +1913,8 @@ body.dark-mode .f-history-item.active {
     .options-list.layout-grid .option-item {
         width: 100% !important;
         margin: 0 !important;
-        font-size: 12pt !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
         border: none !important;
         background: transparent !important;
         padding: 4px 6px !important;
@@ -1933,7 +1931,8 @@ body.dark-mode .f-history-item.active {
     .options-list.layout-col .option-item {
         width: 100% !important;
         margin: 0 !important;
-        font-size: 12pt !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
         border: none !important;
         background: transparent !important;
         padding: 4px 6px !important;
@@ -6008,3 +6007,343 @@ body.dark-mode .futuristic-control-bar {
   }
 
 }
+
+/* =========================================================================
+   M&H EDITOR PRO v35 — Deep Burgundy & Sand Gold (FULL High-Specificity Override)
+   Matches Design C across EVERY visible button, sidebar, toolbar, card & modal.
+   Strictly scoped to @media screen — @media print is 100% untouched.
+   Zero backdrop-filter blur (fast 60fps on mobile).
+   ========================================================================= */
+@media screen {
+  :root,
+  html,
+  body:not(.dark-mode) {
+    --primary-color: #641c2c !important;
+    --primary-hover: #4a1521 !important;
+    --accent-color: #c29b57 !important;
+    --secondary-color: #84283c !important;
+
+    --mh-bg: #faf8f5 !important;
+    --mh-surface: #ffffff !important;
+    --mh-surface-2: #f4efe8 !important;
+    --mh-surface-3: #e8e0d5 !important;
+    --mh-sb-bg: #4a1521 !important;
+    --mh-sb-bg-2: #3b101a !important;
+    --mh-sb-line: rgba(240, 215, 158, 0.18) !important;
+    --mh-ink: #241b1d !important;
+    --mh-ink-soft: #4a3a3d !important;
+    --mh-muted: #766669 !important;
+    --mh-line: #e4ddd3 !important;
+    --mh-line-strong: #d1c6b8 !important;
+    --mh-brand: #641c2c !important;
+    --mh-brand-2: #c29b57 !important;
+    --mh-grad: linear-gradient(180deg, #742235 0%, #521624 100%) !important;
+    --mh-grad-soft: rgba(100, 28, 44, 0.08) !important;
+    --mh-shadow: 0 2px 10px rgba(36, 27, 29, 0.05) !important;
+    --mh-sb-w: 256px !important;
+
+    --ui-bg: #faf8f5 !important;
+    --ui-container: #ffffff !important;
+    --ui-input-bg: #f6f2ec !important;
+    --ui-text: #241b1d !important;
+    --ui-border: #d9cfc2 !important;
+  }
+
+  body.dark-mode {
+    --primary-color: #a13a50 !important;
+    --primary-hover: #872c40 !important;
+    --accent-color: #d4b06a !important;
+    --secondary-color: #c29b57 !important;
+    --mh-bg: #161012 !important;
+    --mh-surface: #201619 !important;
+    --mh-surface-2: #2a1d21 !important;
+    --mh-surface-3: #36252b !important;
+    --mh-sb-bg: #110a0c !important;
+    --mh-sb-bg-2: #1c1014 !important;
+    --mh-sb-line: rgba(240, 215, 158, 0.14) !important;
+    --mh-ink: #f7f1e8 !important;
+    --mh-ink-soft: #dfd5c7 !important;
+    --mh-muted: #ae9e95 !important;
+    --mh-line: rgba(240, 215, 158, 0.15) !important;
+    --mh-line-strong: rgba(240, 215, 158, 0.25) !important;
+    --mh-grad: linear-gradient(180deg, #9d384d 0%, #6d2232 100%) !important;
+    --ui-bg: #161012 !important;
+    --ui-container: #201619 !important;
+    --ui-input-bg: #2a1d21 !important;
+    --ui-text: #f7f1e8 !important;
+    --ui-border: rgba(240, 215, 158, 0.2) !important;
+  }
+
+  html, body {
+    background: var(--mh-bg) !important;
+    color: var(--mh-ink) !important;
+  }
+
+  /* -------- 1. Full-Height Docked Deep Burgundy Sidebar (Kills Navy!) -------- */
+  body #mhSidebar,
+  body .mh-sidebar,
+  body:not(.dark-mode) .mh-sidebar {
+    background: linear-gradient(180deg, #4a1521 0%, #370f18 100%) !important;
+    color: #faf8f5 !important;
+    border-left: 1px solid rgba(194, 155, 87, 0.28) !important;
+    box-shadow: -4px 0 18px rgba(55, 15, 24, 0.18) !important;
+  }
+  @media (min-width: 901px) {
+    body #mhSidebar,
+    body .mh-sidebar {
+      top: 0 !important;
+      height: 100vh !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+    }
+    body .mh-studio-shell {
+      gap: 0 !important;
+      padding: 0 !important;
+    }
+    body .mh-workspace {
+      padding: 14px 18px !important;
+    }
+  }
+  body #mhSidebar .mh-sidebar-brand {
+    border-bottom: 1px solid rgba(240, 215, 158, 0.18) !important;
+  }
+  body #mhSidebar .mh-brand-mark {
+    background: linear-gradient(135deg, #d4b06a 0%, #b08a46 100%) !important;
+    color: #2c0c13 !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    font-weight: 900 !important;
+  }
+  body #mhSidebar .mh-brand-name { color: #fffcf7 !important; }
+  body #mhSidebar .mh-brand-tag { color: #d8c2b8 !important; }
+  body #mhSidebar .mh-pro-pill {
+    background: rgba(194, 155, 87, 0.22) !important;
+    color: #f2d9a2 !important;
+    border: 1px solid rgba(242, 217, 162, 0.48) !important;
+    box-shadow: none !important;
+  }
+  body #mhSidebar .mh-sidebar-collapse-btn,
+  body #mhSidebar .mh-sidebar-close {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(240, 215, 158, 0.22) !important;
+    color: #f2d9a2 !important;
+  }
+  body #mhSidebar .mh-sidebar-collapse-btn:hover,
+  body #mhSidebar .mh-sidebar-close:hover {
+    background: #c29b57 !important;
+    color: #2c0c13 !important;
+    border-color: #c29b57 !important;
+  }
+  body #mhSidebar .mh-side-label {
+    color: #d6b8ae !important;
+  }
+
+  /* KILL blue active nav item gradient completely */
+  body:not(.dark-mode) #mhSidebar .tabs.mh-nav-group .tab-btn.active,
+  body #mhSidebar .tabs.mh-nav-group .tab-btn.active {
+    background: #6a1f30 !important;
+    border: 1px solid rgba(212, 176, 106, 0.42) !important;
+    color: #fffcf7 !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16) !important;
+  }
+  body #mhSidebar .tabs.mh-nav-group .tab-btn.active::before {
+    background: #d4b06a !important;
+  }
+  body #mhSidebar .tabs.mh-nav-group .tab-btn.active .mh-nav-ico {
+    background: #c29b57 !important;
+    color: #2c0c13 !important;
+  }
+  body #mhSidebar .tabs.mh-nav-group .tab-btn .mh-nav-dot {
+    background: #d4b06a !important;
+  }
+  body #mhSidebar .mh-dock-list .dock-item:hover {
+    background: rgba(194, 155, 87, 0.2) !important;
+    color: #fffcf7 !important;
+  }
+  body #mhSidebar .mh-profile-area #guestNavButtons .btn-outline {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(242, 217, 162, 0.35) !important;
+    color: #fffcf7 !important;
+  }
+  body #mhSidebar .mh-profile-area #guestNavButtons .btn-primary {
+    background: linear-gradient(135deg, #c29b57 0%, #a57f3d 100%) !important;
+    color: #2c0c13 !important;
+    font-weight: 900 !important;
+    border: none !important;
+  }
+
+  /* -------- 2. Topbar (Kills Blue AI & Blue Toggle!) -------- */
+  body .mh-topbar,
+  body:not(.dark-mode) .mh-topbar {
+    background: var(--mh-surface) !important;
+    border: 1px solid var(--mh-line) !important;
+    border-bottom: 2px solid #c29b57 !important;
+    border-radius: 12px !important;
+    box-shadow: var(--mh-shadow) !important;
+  }
+  body .mh-topbar-end .btn-ai,
+  body .nav-btn.btn-ai {
+    background: linear-gradient(135deg, #641c2c 0%, #4a1521 100%) !important;
+    color: #f7e4bc !important;
+    border: 1px solid #c29b57 !important;
+    box-shadow: none !important;
+  }
+  body .mh-topbar-end .btn-vip,
+  body .nav-btn.btn-vip {
+    background: linear-gradient(135deg, #d4b06a 0%, #b08a46 100%) !important;
+    color: #2c0c13 !important;
+    border: 1px solid #967335 !important;
+    box-shadow: none !important;
+  }
+  body .mh-desktop-sidebar-btn,
+  body .mh-mobile-menu-btn {
+    background: var(--mh-surface-2) !important;
+    border: 1px solid var(--mh-line-strong) !important;
+    color: #4a1521 !important;
+    border-radius: 9px !important;
+  }
+
+  /* -------- 3. Kill Blue/Purple/Teal Dropdown Buttons -> Unified Editorial Trio! -------- */
+  body .f-main-drop-btn.sys-btn {
+    background: #641c2c !important;
+    color: #fffcf7 !important;
+    border: 1px solid #4a1521 !important;
+    border-radius: 9px !important;
+    box-shadow: 0 2px 8px rgba(74, 21, 33, 0.18) !important;
+  }
+  body .f-main-drop-btn.tools-btn {
+    background: #3d2c2e !important;
+    color: #f7e4bc !important;
+    border: 1px solid #c29b57 !important;
+    border-radius: 9px !important;
+    box-shadow: 0 2px 8px rgba(36, 27, 29, 0.14) !important;
+  }
+  body .f-main-drop-btn.insert-btn {
+    background: #f4efe8 !important;
+    color: #4a1521 !important;
+    border: 1px solid #c29b57 !important;
+    border-radius: 9px !important;
+    box-shadow: none !important;
+  }
+  body .f-main-drop-btn:hover {
+    opacity: 0.92 !important;
+    transform: translateY(-1px) !important;
+  }
+
+  /* -------- 4. Kill Light-Blue Editor Toolbars & Formatting Icons -------- */
+  body .editor-toolbar,
+  body .toolbar-row,
+  body .image-toolbar,
+  body .rich-toolbar,
+  body .f-toolbar-wrapper,
+  body .mh-export-dock {
+    background: #f5efe6 !important;
+    border: 1px solid #dfd6c8 !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+  }
+  body .editor-toolbar button,
+  body .toolbar-row button,
+  body .align-btn,
+  body .format-btn {
+    background: #ffffff !important;
+    color: #4a1521 !important;
+    border: 1px solid #d9cfc2 !important;
+    border-radius: 7px !important;
+    box-shadow: none !important;
+  }
+  body .editor-toolbar button:hover,
+  body .toolbar-row button:hover,
+  body .align-btn:hover,
+  body .format-btn:hover {
+    background: #641c2c !important;
+    color: #fffcf7 !important;
+    border-color: #4a1521 !important;
+  }
+
+  /* -------- 5. Alabaster Cards, Thin Borders, Zero Heavy Blue Outlines -------- */
+  body .editor-area-wrapper,
+  body .question-card,
+  body .stat-card,
+  body .settings-panel,
+  body .floating-panel,
+  body .modal-content,
+  body .container,
+  body .mh-canvas-inner > * {
+    border-color: #e4ddd3 !important;
+    box-shadow: 0 2px 10px rgba(36, 27, 29, 0.04) !important;
+  }
+  body .rich-textarea,
+  body .editor-area,
+  body textarea,
+  body input[type="text"],
+  body input[type="number"],
+  body input[type="email"],
+  body input[type="password"],
+  body select {
+    background: #ffffff !important;
+    border: 1px solid #d9cfc2 !important;
+    color: #241b1d !important;
+    border-radius: 8px !important;
+  }
+  body textarea:focus,
+  body input:focus,
+  body select:focus,
+  body .rich-textarea:focus {
+    border-color: #c29b57 !important;
+    outline: 2px solid rgba(194, 155, 87, 0.24) !important;
+  }
+
+  /* Export Dock Action Tiles */
+  body #questionActionButtons button.action-btn:first-child,
+  body #textActionButtons button.action-btn:first-child {
+    background: linear-gradient(180deg, #742235 0%, #521624 100%) !important;
+    border-color: #4a1521 !important;
+    color: #fffcf7 !important;
+  }
+  body #questionActionButtons button.action-btn .mh-exp-ico,
+  body #textActionButtons button.action-btn .mh-exp-ico {
+    background: rgba(100, 28, 44, 0.1) !important;
+    color: #641c2c !important;
+  }
+
+  /* Panel & Modal Headers */
+  body .panel-header,
+  body .floating-panel .panel-header {
+    background: #4a1521 !important;
+    color: #fffcf7 !important;
+    border-bottom: 3px solid #c29b57 !important;
+  }
+  body .panel-header h3 { color: #fffcf7 !important; }
+
+  /* Preview staging frame */
+  body .word-preview-area,
+  body #wordPrintPreviewArea {
+    background: #efeae2 !important;
+    border: 1px solid #dcd3c6 !important;
+  }
+
+  /* Mobile */
+  @media (max-width: 900px) {
+    body .mh-topbar {
+      background: #4a1521 !important;
+      color: #fffcf7 !important;
+      border: none !important;
+      border-bottom: 3px solid #c29b57 !important;
+      border-radius: 0 0 14px 14px !important;
+    }
+    body .mh-topbar .mh-view-title { color: #fffcf7 !important; }
+    body .mh-topbar .mh-view-sub { color: #d8c2b8 !important; }
+    body .mh-topbar .mh-mobile-menu-btn {
+      background: rgba(255, 255, 255, 0.12) !important;
+      border-color: rgba(194, 155, 87, 0.4) !important;
+      color: #fffcf7 !important;
+    }
+    body .mh-mobile-nav {
+      background: #ffffff !important;
+      border-top: 1px solid #e4ddd3 !important;
+    }
+    body .mh-mnav-btn.active { color: #641c2c !important; }
+  }
+}
+
