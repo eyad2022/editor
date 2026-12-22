@@ -1542,10 +1542,30 @@ function syncTextToDatabase() {
     let isAnsMode = false;
     let hasSeenFirstQuestion = false;
     let pendingMedia = ''; // 💡 ذاكرة مؤقتة لحمل الصورة للسؤال التالي
+    let hadBlankLine = false;
+
+    const isHeadingLine = (rawLine, blankBefore) => {
+        const plain = rawLine.replace(/<[^>]+>/g, '').replace(/&nbsp;/gi, ' ').trim();
+        if (!plain) return false;
+        // سطور النقاط الخاصة بالإجابة المقالية ليست عناوين أبداً
+        if (/^[\.\-_\s]{3,}$/.test(plain)) return false;
+        // عبارات عناوين الأقسام والأسئلة المتعارف عليها
+        const headingCue = /^(?:أولا|أولاً|ثانيا|ثانياً|ثالثا|ثالثاً|رابعا|رابعاً|خامسا|خامساً|سادسا|سادساً|سابعا|سابعا|ثامنا|ثامناً|السؤال\s+(?:الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر|\d+)|اختر|اختيار|الاختيار|ضع\s+علامة|صح\s*(?:أو|و)\s*خطأ|الصواب\s+والخطأ|الأسئلة\s+المقالية|أسئلة\s+(?:الاختيار|الصواب|صح|المقالي|المقال)|أجب\s+عن|أكمل|اقرأ\s+(?:القطعة|النص|الآتي)|القطعة|القسم|المجموعة|الجزء|ملاحظة|ملحوظة|تنبيه|section\b|part\b|question\s+\d+|choose\b|true\s+or\s+false\b|essay\b|answer\s+the\b|complete\b|read\s+the\b)/i;
+        if (headingCue.test(plain)) return true;
+        // لو فيه مسافة (سطر فارغ) قبل السطر وهو ليس سطر نقاط ولا يحتوي على أقواس صح/خطأ
+        if (blankBefore && !rawLine.includes('<img') && !/\(\s*(?:صح|خطأ|ص|خ|✓|✗|x|✔|true|false|t|f)?\s*\)/i.test(plain)) {
+            return true;
+        }
+        // لو السطر نفسه منسق من الشريط الصغير كعنوان (خط أكبر أو تحته خط أو لون مخصص) ولم يبدأ برقم سؤال
+        if (/<(?:font|u|h[1-6])\b/i.test(rawLine) || /style=["'][^"']*(?:font-size|text-decoration\s*:\s*underline)/i.test(rawLine)) {
+            if (!/\(\s*(?:صح|خطأ|ص|خ|✓|✗|x|✔|true|false|t|f)?\s*\)/i.test(plain)) return true;
+        }
+        return false;
+    };
 
     for (let i = 0; i < lines.length; i++) {
         let line = lines[i].trim();
-        if (!line) continue;
+        if (!line) { hadBlankLine = true; continue; }
 
         let qMatch = line.match(/^\s*\**(\d+)\s*[\.\-\)]\s*\**([\s\S]*)/);
         if (qMatch) {
@@ -1563,6 +1583,7 @@ function syncTextToDatabase() {
             isOptMode = false;
             isAnsMode = false;
             pendingMedia = ''; // 💡 تفريغ الذاكرة بعد وضع الصورة
+            hadBlankLine = false;
             continue;
         }
 
@@ -1605,16 +1626,18 @@ function syncTextToDatabase() {
                 continue;
             }
 
-            if (isOptMode) {
+            if (isOptMode || isHeadingLine(line, hadBlankLine)) {
                 if (line.includes('<img')) {
                     pendingMedia += '\n' + line; // 💡 تخزين الصورة للسؤال التالي
+                    hadBlankLine = false;
                     continue;
                 }
 
                 parsed.push(curQ);
                 curQ = null;
                 isOptMode = false;
-                parsed.push({ type: 'heading', text: line });
+                isAnsMode = false;
+                parsed.push({ type: 'heading', text: line, spaceBefore: hadBlankLine });
             } else {
                 curQ.text += '\n' + line;
             }
@@ -1623,10 +1646,11 @@ function syncTextToDatabase() {
                 if (line.includes('<img')) {
                     pendingMedia += '\n' + line; // 💡 التقاط الصورة بين الأسئلة
                 } else {
-                    parsed.push({ type: 'heading', text: line });
+                    parsed.push({ type: 'heading', text: line, spaceBefore: hadBlankLine });
                 }
             }
         }
+        hadBlankLine = false;
     }
     if (curQ) { parsed.push(curQ); }
 
@@ -1697,7 +1721,8 @@ function smartFormatAndClean(skipSync = false) {
 
     questionsDatabase.forEach((q) => {
         if (q.type === 'heading') {
-            qT += `<br><div style="clear:both; font-weight:bold; color:var(--primary-color);">${q.text}</div><br>`;
+            const hasOwnStyle = /<(?:font|u|span\b[^>]*style=)/i.test(q.text);
+            qT += `<br><div style="clear:both; font-weight:bold; ${q.spaceBefore ? 'margin-top:12px;' : ''} ${hasOwnStyle ? '' : 'color:var(--primary-color);'}">${q.text}</div><br>`;
             return;
         }
         let n = q.num;
@@ -2219,7 +2244,10 @@ function buildQAndA_HTML(dataArray, pColor) {
     dataArray.forEach((q, i) => {
         if (q.type === 'heading') {
             let hDir = getDirection(q.text);
-            let headingHTML = `<div class="print-heading-block" dir="${hDir}" style="direction: ${hDir}; text-align: start; width: 100%; margin-bottom: 18px; font-weight: bold; font-size: 18px; clear: both; line-height: 1.6; color: var(--text-color);">${q.text}</div>`;
+            let hasInlineColor = /color\s*:/i.test(q.text) || /<font[^>]*color=/i.test(q.text);
+            let hasInlineSize = /font-size\s*:/i.test(q.text) || /<font[^>]*size=/i.test(q.text);
+            let marginTopVal = q.spaceBefore ? '20px' : '12px';
+            let headingHTML = `<div class="print-heading-block" dir="${hDir}" style="direction: ${hDir}; text-align: start; width: 100%; margin-top: ${marginTopVal}; margin-bottom: 12px; font-weight: bold; ${hasInlineSize ? '' : 'font-size: 18px;'} clear: both; line-height: 1.6; ${hasInlineColor ? '' : 'color: var(--text-color);'}">${q.text}</div>`;
             hN += headingHTML;
             hA += headingHTML;
             return;
@@ -5990,7 +6018,7 @@ async function openExamResultsPopup(examCode, examTitle) {
 
     const safeTitle = String(examTitle || examCode).replace(/"/g, '&quot;');
     const popupHtml = `
-    <div id="qrResultsPopup" class="custom-modal" style="display:flex; z-index: 10000002; position: fixed; inset: 0; background: rgba(15,23,42,0.85); justify-content: center; align-items: center; padding: 14px;">
+    <div id="qrResultsPopup" data-exam-title="${safeTitle}" class="custom-modal" style="display:flex; z-index: 10000002; position: fixed; inset: 0; background: rgba(15,23,42,0.85); justify-content: center; align-items: center; padding: 14px;">
         <div class="modal-content" style="max-width: 780px; width: 100%; max-height: 90vh; overflow-y: auto; text-align: right; background: #fff; padding: 24px; border-radius: 20px; border-top: 6px solid #10b981;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px;">
                 <div>
@@ -7383,9 +7411,9 @@ async function saveEditedStudentScore(examCode, resultDocId, studentName, mode =
                 score: newScore,
                 total: newTotal
             }).catch(() => {});
-            if (typeof openQRResultsPopup === 'function' && document.getElementById('qrResultsPopup')) {
-                const titleEl = document.querySelector('#qrResultsPopup div[style*="font-size:15px"]');
-                openQRResultsPopup(examCode, titleEl ? titleEl.innerText.replace('نتائج امتحان:', '').trim() : examCode);
+            const qrPopupEl = document.getElementById('qrResultsPopup');
+            if (typeof openExamResultsPopup === 'function' && qrPopupEl) {
+                openExamResultsPopup(examCode, qrPopupEl.getAttribute('data-exam-title') || examCode);
             }
         } else if (classId && typeof syncOnlineScores === 'function' && Array.isArray(window.tempClassroomsData)) {
             const targetClass = window.tempClassroomsData.find(c => c.id === classId);
