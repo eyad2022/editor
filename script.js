@@ -2304,8 +2304,8 @@ function buildQAndA_HTML(dataArray, pColor) {
         let optGapVal = (optGapRaw !== undefined && optGapRaw !== '') ? Number(optGapRaw) : 4;
         // لا تضف هامش علوي إضافي على السطر الفاصل الطبيعي بين سؤالين (المتحكم فيه هو خانة المسافة بين الأسئلة فقط)
         let extraTopPx = q.blankBefore >= 2 ? Math.min(q.blankBefore - 1, 8) * 14 : 0;
-        let cardPadY = qM === 'text' ? 0 : Math.min(Math.max(Math.round(qGapVal / 2), 0), 6);
-        let qMarginStyle = `margin-bottom: ${qGapVal}px !important;${qM !== 'text' ? ` padding-top: ${cardPadY}px !important; padding-bottom: ${cardPadY}px !important;` : ''}${extraTopPx ? ` margin-top: ${extraTopPx}px !important;` : ''}`;
+        let cardPadY = qM === 'text' ? 0 : (qGapVal <= 2 ? 0 : Math.min(Math.round(qGapVal / 3), 6));
+        let qMarginStyle = `margin-bottom: ${qGapVal}px !important; margin-top: ${extraTopPx}px !important; padding-top: ${cardPadY}px !important; padding-bottom: ${cardPadY}px !important; white-space: normal !important;`;
         let ulStyle = `direction: ${qDir}; width: auto; overflow: hidden; margin-top: ${qOptGapVal}px !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; gap: ${optGapVal}px !important;`;
 
         hN += `<div class="${cC}" dir="${qDir}" style="direction: ${qDir}; text-align: ${qDir === 'rtl' ? 'right' : 'left'}; clear: both; ${qMarginStyle}"><div class="q-text" dir="${qDir}" style="text-align: ${qDir === 'rtl' ? 'right' : 'left'}; margin-bottom: 0 !important;">${qNumStr}. ${studentQText}</div>`;
